@@ -127,6 +127,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mk .go{flex:1;text-align:left;border:0;background:none;padding:6px 0;font-weight:800;color:var(--lav-dd);min-height:36px}
 .mk .x{width:36px;height:36px;border:0;border-radius:8px;background:#fff0f3;color:#b4325a;font-weight:800;font-size:15px}
 .exrow{display:flex;gap:6px}.exrow .ex{flex:1}
+.sBody.nowords{grid-template-columns:minmax(0,300px) minmax(0,300px);justify-content:center;align-content:center;align-items:center;gap:32px}
+.sBody.nowords .words{display:none}
+.sBody.nowords .box{width:100%}
 .words{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:6px;min-height:0}
 .w-dim{font-size:16px;color:#aaa0c6;cursor:pointer;min-height:24px}
 .w-cur{display:flex;flex-direction:column;gap:8px;padding:18px 24px;border-radius:22px;background:rgba(255,255,255,.6);max-width:100%}
@@ -213,6 +216,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .preview .card{height:240px;max-width:240px}
 }
 @media (max-width:560px){
+  .sBody.nowords{grid-template-columns:minmax(0,1fr)}
   .grid{grid-template-columns:minmax(0,1fr)}
   .sBody{grid-template-columns:minmax(0,1fr)}
   .stats{margin-left:0}
@@ -323,8 +327,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <div class="drawer glass" id="drawer" aria-label="Tools">
     <h4>Pencil box <button class="btn icon" id="closeD" aria-label="Close tools">✕</button></h4>
-    <div class="drow"><label>Letters</label><span class="seg" id="segScript"><button data-v="both">Both</button><button data-v="ta">தமிழ்</button><button data-v="en">English</button></span></div>
-    <div class="drow"><label>Show</label><span class="seg" id="segKind"><button data-v="swaram">Swaram</button><button data-v="sahityam">Sahityam</button><button data-v="photo">Photo</button></span></div>
+    <div class="drow" id="rowScript"><label>Letters</label><span class="seg" id="segScript"><button data-v="both">Both</button><button data-v="ta">தமிழ்</button><button data-v="en">English</button></span></div>
+    <div class="drow" id="rowKind"><label>Show</label><span class="seg" id="segKind"><button data-v="swaram">Swaram</button><button data-v="sahityam">Sahityam</button><button data-v="photo">Photo</button></span></div>
     <div class="drow"><label>Metronome</label><button class="btn icon" id="bDown" aria-label="Slower beat">−</button><span class="bpm" id="bpm">72</span><button class="btn icon" id="bUp" aria-label="Faster beat">+</button><button class="btn" id="mBtn">▶ Start</button><span class="beat" id="beat"></span><span class="note" id="talaNote"></span></div>
     <div class="drow"><label>Line marks</label><button class="btn" id="undoMark">Undo last mark</button><button class="btn" id="clearMarks">Clear all marks</button></div>
     <div class="drow"><label>This song</label><button class="btn" id="editSong">✏️ Edit song</button><button class="btn danger" id="delSong">🗑 Delete song</button></div>
@@ -658,6 +662,10 @@ function syncSegs(){
 }
 async function renderWords(){
   const w=$('words');
+  const none=!hasWords('swaram')&&!hasWords('sahityam')&&!S.hasPage&&!S.link;
+  document.querySelector('.sBody').classList.toggle('nowords',none);
+  $('rowScript').hidden=none;$('rowKind').hidden=none;
+  if(none){w.innerHTML='';return}
   if(kind==='photo'){
     const u=S.hasPage?await blobURL(S.id+':page'):null;
     w.innerHTML=u?`<div class="page"><img alt="Written page of the song" src="${u}"></div>`:'<p class="blank">No photo of the page yet. Add one with Edit song.</p>';return;
