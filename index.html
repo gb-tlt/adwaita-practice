@@ -111,12 +111,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .on .wave i{animation:w .9s ease-in-out infinite}
 .on .wave i:nth-child(2){animation-delay:.15s}.on .wave i:nth-child(3){animation-delay:.3s}.on .wave i:nth-child(4){animation-delay:.45s}
 @keyframes w{50%{height:18px}}
-#vid{width:100%;max-height:120px;border-radius:12px;background:#2f2545;object-fit:contain}
-.bar{width:100%;height:22px;position:relative;cursor:pointer;touch-action:none}
-.bar::before{content:"";position:absolute;left:0;right:0;top:9px;height:5px;border-radius:3px;background:#f6dce7}
-.bar span{position:absolute;left:0;top:9px;height:5px;border-radius:3px;background:#c76a95;width:0}
-.bar i{position:absolute;top:4px;width:3px;height:15px;border-radius:2px;background:var(--lav-d)}
-.bar b{position:absolute;top:9px;height:5px;background:rgba(110,86,196,.35)}
+#vid{width:100%;max-height:150px;border-radius:12px;background:#2f2545;object-fit:contain}
+.tWrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.tMain{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.tlWrap{width:100%;flex:1;padding-top:28px}
+.tl{position:relative;height:46px;border-radius:12px;background:#f9e3ec;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tlFill{position:absolute;left:0;top:0;bottom:0;border-radius:12px;background:rgba(199,106,149,.28);width:0;pointer-events:none}
+.head{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#c76a95;border-radius:2px;pointer-events:none}
+.band{position:absolute;top:0;bottom:0;background:rgba(110,86,196,.2);border:2px solid var(--lav-d);border-radius:10px;cursor:grab}
+.band .h{position:absolute;top:-5px;bottom:-5px;width:20px;background:var(--lav-d);border-radius:7px;cursor:ew-resize}
+.band .h[data-h=a]{left:-11px}.band .h[data-h=b]{right:-11px}
+.band .h::after{content:"";position:absolute;left:50%;top:30%;bottom:30%;width:2px;margin-left:-1px;background:rgba(255,255,255,.85);border-radius:1px}
+.pin{position:absolute;top:-28px;bottom:0;width:28px;margin-left:-14px;cursor:ew-resize;display:flex;flex-direction:column;align-items:center;z-index:2}
+.pin b{width:24px;height:24px;border-radius:50%;background:var(--lav-dd);color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 6px rgba(47,37,69,.25)}
+.pin i{flex:1;width:3px;background:var(--lav-dd);border-radius:2px}
+.pin.drag b{transform:scale(1.3)}
+.tlFoot{display:flex;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap}
+#tHint{display:none}
+.ex.mark{background:linear-gradient(135deg,var(--lav-d),var(--lav-dd));color:#fff;border:0}
 .extra{width:100%;display:flex;flex-direction:column;gap:6px}
 .ex{border:1px solid var(--hair);background:#fff;border-radius:10px;padding:8px;font-weight:800;font-size:13.5px;min-height:40px}
 .ex.on{background:var(--mint);border-color:#9fd8bd}
@@ -127,9 +139,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mk .go{flex:1;text-align:left;border:0;background:none;padding:6px 0;font-weight:800;color:var(--lav-dd);min-height:36px}
 .mk .x{width:36px;height:36px;border:0;border-radius:8px;background:#fff0f3;color:#b4325a;font-weight:800;font-size:15px}
 .exrow{display:flex;gap:6px}.exrow .ex{flex:1}
-.sBody.nowords{grid-template-columns:minmax(0,300px) minmax(0,300px);justify-content:center;align-content:center;align-items:center;gap:32px}
+.sBody.nowords{grid-template-columns:minmax(0,210px) minmax(0,1fr);align-items:center;align-content:center;gap:20px}
 .sBody.nowords .words{display:none}
-.sBody.nowords .box{width:100%}
+.sBody.nowords #tBox{align-self:center;justify-content:center;padding:20px 26px;gap:14px}
+.sBody.nowords #tHas{width:100%}
+.sBody.nowords #vid{max-height:min(38vh,340px)}
+.sBody.nowords .tMain{flex-direction:row;align-items:center;gap:18px}
+.sBody.nowords .tl{height:66px}
+.sBody.nowords #tHint{display:inline}
+.sBody.nowords .extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.sBody.nowords .exrow{display:contents}
+.sBody.nowords .ex{min-height:50px;font-size:15px}
+.sBody.nowords .marks{flex-direction:row;flex-wrap:wrap;max-height:none}
 .words{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:6px;min-height:0}
 .w-dim{font-size:16px;color:#aaa0c6;cursor:pointer;min-height:24px}
 .w-cur{display:flex;flex-direction:column;gap:8px;padding:18px 24px;border-radius:22px;background:rgba(255,255,255,.6);max-width:100%}
@@ -215,8 +236,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .preview{position:static}
   .preview .card{height:240px;max-width:240px}
 }
-@media (max-width:560px){
+@media (max-width:600px){
   .sBody.nowords{grid-template-columns:minmax(0,1fr)}
+  .sBody.nowords .tMain{flex-direction:column}
+}
+@media (max-width:560px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .sBody{grid-template-columns:minmax(0,1fr)}
   .stats{margin-left:0}
@@ -305,14 +329,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <h3>Teacher's song</h3>
       <div id="tHas">
         <video id="vid" playsinline preload="metadata" hidden></video>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
-          <button class="big tcb" id="tPlay" aria-label="Play teacher's song">▶</button>
-          <div class="bar" id="tBar"><b id="tLoop" hidden></b><span id="tProg"></span></div>
-          <div class="note" id="tTime">0:00 / 0:00</div>
+        <div class="tWrap">
+          <div class="tMain">
+            <button class="big tcb" id="tPlay" aria-label="Play teacher's song">▶</button>
+            <div class="tlWrap">
+              <div class="tl" id="tl" aria-label="Song timeline: tap to jump, drag a numbered pin or the purple loop to move it">
+                <div class="tlFill" id="tProg"></div>
+                <div class="band" id="tLoop" hidden><span class="h" data-h="a"></span><span class="h" data-h="b"></span></div>
+                <div id="pins"></div>
+                <div class="head" id="tHead"></div>
+              </div>
+              <div class="tlFoot"><span class="note" id="tTime">0:00 / 0:00</span><span class="note" id="tHint">Drag a numbered pin, or the purple loop and its edges, to move them</span></div>
+            </div>
+          </div>
           <div class="extra">
+            <button class="ex mark" id="markBtn">✚ Mark line start</button>
             <div class="exrow"><button class="ex" id="lPrev">‹ line</button><button class="ex" id="lNext">line ›</button></div>
             <button class="ex" id="loopBtn">🔁 Loop this line</button>
-            <button class="ex" id="markBtn">✚ Mark a new line here</button>
             <button class="ex" id="slowBtn">🐢 Slower</button>
           </div>
           <div class="marks" id="marks"></div>
@@ -644,7 +677,7 @@ async function openSong(id){
   stopTeacher();vid.removeAttribute('src');vid.hidden=true;
   $('tHas').hidden=!S.hasRec;$('tNone').hidden=!!S.hasRec;
   if(S.hasRec){const u=await blobURL(S.id+':rec');if(u){vid.src=u;vid.load()}}
-  $('slowBtn').classList.remove('on');$('loopBtn').classList.remove('on');$('loopBtn').textContent='🔁 Loop this line';$('slowBtn').textContent='🐢 Slower';loopSeg=0;lastMark=null;marksKey='';setRate();
+  $('slowBtn').classList.remove('on');$('loopBtn').classList.remove('on');$('loopBtn').textContent='🔁 Loop this line';$('slowBtn').textContent='🐢 Slower';loopA=0;loopB=0;lastMark=null;marksKey='';pinsKey='';(S.marks||[]).sort((a,b)=>a-b);setRate();
   drawBar();
   $('talaNote').textContent=S.talam?`${S.talam} · ${TALAMS[S.talam]||8} beats`:'';
   syncSegs();renderWords();
@@ -691,12 +724,14 @@ function goLine(d){
   line=Math.max(0,Math.min(n-1,line+d));renderWords();
 }
 /* recording segments: segment k runs from one mark to the next */
-let loopSeg=0,lastMark=null,raf=0;
+let loopA=0,loopB=0,lastMark=null,raf=0,drag=null,pinsKey='';
 const loopOn=()=>$('loopBtn').classList.contains('on');
-function curSeg(){return loopOn()?loopSeg:segAt(vid.currentTime||0)}
+function curSeg(){return segAt(loopOn()?loopA+.02:(vid.currentTime||0))}
+function setLoopToSeg(k){const B=bounds();if(!B)return;k=Math.max(0,Math.min(B.length-2,k));loopA=B[k];loopB=B[k+1]}
 function goSeg(k){
   const B=bounds();if(!B)return;
-  k=Math.max(0,Math.min(B.length-2,k));loopSeg=k;
+  k=Math.max(0,Math.min(B.length-2,k));
+  if(loopOn())setLoopToSeg(k);
   vid.currentTime=B[k]+.01;followWords(k);loopLabel();drawBar();
 }
 function followWords(k){
@@ -803,54 +838,105 @@ vid.addEventListener('ended',()=>{if(!counted&&activeSec>=45)countPractice()});
 function checkLoop(){
   const B=bounds();if(!B)return;
   if(loopOn()){
-    const k=Math.min(loopSeg,B.length-2),end=B[k+1],start=B[k];
-    if(vid.currentTime>=end-.06||vid.currentTime<start-.25){vid.currentTime=start+.01;if(vid.paused)vid.play().catch(()=>{})}
+    if(!vid.paused&&(vid.currentTime>=loopB-.06||vid.currentTime<loopA-.25))vid.currentTime=loopA+.01;
   }else if(S.marks?.length)followWords(segAt(vid.currentTime));
 }
 function frame(){checkLoop();drawBar();if(!vid.paused)raf=requestAnimationFrame(frame)}
 vid.addEventListener('play',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)});
 vid.addEventListener('timeupdate',()=>{checkLoop();drawBar()});
-vid.addEventListener('ended',()=>{if(loopOn()){const B=bounds();if(B){vid.currentTime=B[Math.min(loopSeg,B.length-2)]+.01;vid.play().catch(()=>{})}}});
+vid.addEventListener('ended',()=>{if(loopOn()){vid.currentTime=loopA+.01;vid.play().catch(()=>{})}});
+const pc=x=>(x/vid.duration*100)+'%';
 function drawBar(){
   const d=vid.duration,t=vid.currentTime||0,ok=isFinite(d)&&d>0;
-  $('tProg').style.width=ok?(t/d*100)+'%':'0';
+  $('tProg').style.width=ok?pc(t):'0';$('tHead').style.left=ok?pc(t):'0';
   $('tTime').textContent=fmt(t)+' / '+(ok?fmt(d):'0:00');
-  const bar=$('tBar');bar.querySelectorAll('i').forEach(x=>x.remove());
-  if(ok)(S?.marks||[]).forEach(m=>{const i=document.createElement('i');i.style.left=(m/d*100)+'%';bar.appendChild(i)});
-  const lp=$('tLoop'),B=ok&&bounds();
-  if(B&&loopOn()){const i=Math.min(loopSeg,B.length-2);lp.hidden=false;lp.style.left=(B[i]/d*100)+'%';lp.style.width=((B[i+1]-B[i])/d*100)+'%'}else lp.hidden=true;
-  drawMarks();
+  const lp=$('tLoop');
+  if(ok&&loopOn()){lp.hidden=false;lp.style.left=pc(loopA);lp.style.width=((loopB-loopA)/d*100)+'%'}else lp.hidden=true;
+  drawPins();drawMarks();
+}
+function drawPins(){
+  const d=vid.duration,key=(S?.marks||[]).join(',')+'|'+d+'|'+(drag&&drag.type==='pin'?drag.i:'');
+  if(key===pinsKey)return;pinsKey=key;
+  if(!isFinite(d)||!d){$('pins').innerHTML='';return}
+  $('pins').innerHTML=(S.marks||[]).map((m,i)=>`<div class="pin${drag&&drag.type==='pin'&&drag.i===i?' drag':''}" data-pin="${i}" style="left:${m/d*100}%"><b>${i+2}</b><i></i></div>`).join('');
 }
 let marksKey='';
-function loopLabel(){const b=$('loopBtn');b.textContent=loopOn()?(S.marks?.length?`🔁 Looping line ${loopSeg+1}`:'🔁 Looping whole song'):'🔁 Loop this line'}
+function loopLabel(){
+  const b=$('loopBtn');if(!loopOn()){b.textContent='🔁 Loop this line';return}
+  const B=bounds()||[];const k=B.findIndex((t,i)=>i<B.length-1&&Math.abs(t-loopA)<.05&&Math.abs(B[i+1]-loopB)<.05);
+  b.textContent=k>=0?(S.marks?.length?`🔁 Looping line ${k+1}`:'🔁 Looping whole song'):`🔁 Looping ${fmt(loopA)}–${fmt(loopB)}`;
+}
 function drawMarks(){
-  const B=bounds(),cur=B?curSeg():-1,key=(S?.marks||[]).join(',')+'|'+cur+'|'+loopOn();
+  const B=bounds(),cur=B?curSeg():-1,key=(S?.marks||[]).join(',')+'|'+cur;
   if(key===marksKey)return;marksKey=key;
   if(!B||!S.marks?.length){$('marks').innerHTML='';return}
   $('marks').innerHTML=B.slice(0,-1).map((t,k)=>`<div class="mk${k===cur?' cur':''}"><button class="go" data-seg="${k}">Line ${k+1} · ${fmt(t)}</button>${k>0?`<button class="x" data-del="${k-1}" aria-label="Remove the mark for line ${k+1}">✕</button>`:''}</div>`).join('');
 }
+function fixLoopAfterMarks(old,now){
+  if(!loopOn())return;
+  if(Math.abs(loopA-old)<.05)loopA=now??segStart(loopA);
+  if(Math.abs(loopB-old)<.05)loopB=now??segEnd(loopA);
+}
+const segStart=t=>{const B=bounds();return B?B[segAt(t+.02)]:0};
+const segEnd=t=>{const B=bounds();return B?B[segAt(t+.02)+1]:0};
 $('marks').addEventListener('click',async e=>{
   const g=e.target.closest('[data-seg]'),x=e.target.closest('[data-del]');
-  if(x){const B=bounds(),t=B[+x.dataset.del+1];S.marks=(S.marks||[]).filter(m=>Math.abs(m-t)>.001);
-    loopSeg=Math.min(loopSeg,Math.max(0,S.marks.length));await saveSong(S);marksKey='';loopLabel();drawBar();toast('Mark removed');return}
+  if(x){const i=+x.dataset.del,old=S.marks[i];S.marks.splice(i,1);fixLoopAfterMarks(old,null);
+    await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('Mark removed');return}
   if(g)goSeg(+g.dataset.seg);
 });
-function seekFrom(e){const r=$('tBar').getBoundingClientRect(),d=vid.duration;if(!isFinite(d))return;const t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d;loopSeg=segAt(t);vid.currentTime=t;followWords(loopSeg);loopLabel();drawBar()}
-$('tBar').addEventListener('pointerdown',e=>{seekFrom(e);$('tBar').setPointerCapture(e.pointerId)});
-$('tBar').addEventListener('pointermove',e=>{if(e.buttons)seekFrom(e)});
+/* timeline: tap to jump; drag pins, the loop, or its edges */
+const tAt=e=>{const r=$('tl').getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*vid.duration};
+function seekTo(t){
+  if(loopOn()&&(t<loopA||t>loopB)){if(S.marks?.length)setLoopToSeg(segAt(t));else{loopA=0;loopB=vid.duration}}
+  vid.currentTime=t;followWords(segAt(t));loopLabel();drawBar();
+}
+$('tl').addEventListener('pointerdown',e=>{
+  if(!isFinite(vid.duration))return;
+  const t=tAt(e),pin=e.target.closest('.pin'),h=e.target.closest('.h'),band=e.target.closest('.band');
+  drag={x:e.clientX,t0:t,moved:false};
+  if(pin){drag.type='pin';drag.i=+pin.dataset.pin;drag.old=S.marks[drag.i]}
+  else if(h)drag.type=h.dataset.h;
+  else if(band){drag.type='band';drag.a=loopA;drag.b=loopB}
+  else{drag.type='seek';seekTo(t)}
+  try{$('tl').setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault();pinsKey='';drawBar();
+});
+$('tl').addEventListener('pointermove',e=>{
+  if(!drag)return;const d=vid.duration,t=tAt(e);
+  if(Math.abs(e.clientX-drag.x)>5)drag.moved=true;
+  if(drag.type==='seek'){if(drag.moved)seekTo(t);return}
+  if(!drag.moved)return;
+  if(drag.type==='pin'){
+    const ms=S.marks,i=drag.i,lo=(i>0?ms[i-1]:0)+.3,hi=(i<ms.length-1?ms[i+1]:d)-.3,old=ms[i];
+    ms[i]=+Math.max(lo,Math.min(hi,t)).toFixed(2);fixLoopAfterMarks(old,ms[i]);
+  }else if(drag.type==='a')loopA=Math.max(0,Math.min(loopB-.3,t));
+  else if(drag.type==='b')loopB=Math.min(d,Math.max(loopA+.3,t));
+  else if(drag.type==='band'){const w=drag.b-drag.a;const a=Math.max(0,Math.min(d-w,drag.a+(t-drag.t0)));loopA=a;loopB=a+w}
+  loopLabel();drawBar();
+});
+async function endDrag(){
+  if(!drag)return;const g=drag;drag=null;pinsKey='';
+  if(g.type==='pin'){
+    if(g.moved){await saveSong(S);marksKey='';drawBar();toast(`Line ${g.i+2} now starts at ${fmt(S.marks[g.i])}`)}
+    else goSeg(g.i+1);
+  }else if(g.type==='band'&&!g.moved)seekTo(g.t0);
+  else if(g.type!=='seek'&&g.moved){vid.currentTime=loopA+.01;drawBar()}
+  else drawBar();
+}
+$('tl').addEventListener('pointerup',endDrag);$('tl').addEventListener('pointercancel',endDrag);
 $('lPrev').onclick=()=>goLine(-1);$('lNext').onclick=()=>goLine(1);
 $('loopBtn').onclick=()=>{
   const b=$('loopBtn'),on=!loopOn();
-  if(on)loopSeg=segAt(vid.currentTime||0);
-  b.classList.toggle('on',on);
-  b.textContent=on?(S.marks?.length?`🔁 Looping line ${loopSeg+1}`:'🔁 Looping whole song'):'🔁 Loop this line';
-  marksKey='';drawBar();
-  if(on&&!S.marks?.length)toast('Mark where lines start to loop just one line');
+  if(on){if(!isFinite(vid.duration)){toast('Wait a moment for the song to load');return}
+    if(S.marks?.length)setLoopToSeg(segAt(vid.currentTime||0));else{loopA=0;loopB=vid.duration}}
+  b.classList.toggle('on',on);loopLabel();marksKey='';drawBar();
+  if(on&&!S.marks?.length)toast('Drag the purple edges to loop just a part');
 };
 $('markBtn').onclick=async()=>{
   const t=vid.currentTime;if(!isFinite(vid.duration)||t<.3){toast('Play the song, then tap where a new line starts');return}
   S.marks=S.marks||[];if(S.marks.some(m=>Math.abs(m-t)<.6))return;
-  lastMark=+t.toFixed(2);S.marks.push(lastMark);S.marks.sort((a,b)=>a-b);await saveSong(S);marksKey='';drawBar();toast(`Line ${segAt(t)+1} starts at ${fmt(t)}`);
+  lastMark=+t.toFixed(2);S.marks.push(lastMark);S.marks.sort((a,b)=>a-b);await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast(`Line ${segAt(t)+1} starts at ${fmt(t)}`);
 };
 function setRate(){const slow=$('slowBtn').classList.contains('on');vid.playbackRate=slow?.75:1;if('preservesPitch' in vid)vid.preservesPitch=true;if('webkitPreservesPitch' in vid)vid.webkitPreservesPitch=true}
 $('slowBtn').onclick=()=>{$('slowBtn').classList.toggle('on');setRate();$('slowBtn').textContent=$('slowBtn').classList.contains('on')?'🐢 Slower (on)':'🐢 Slower'};
@@ -859,8 +945,8 @@ $('recLate').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 /* tools drawer */
 function drawer(o){$('drawer').classList.toggle('open',o)}
 $('toolsBtn').onclick=()=>drawer(!$('drawer').classList.contains('open'));$('closeD').onclick=()=>drawer(false);
-$('undoMark').onclick=async()=>{if(!S.marks?.length)return;const i=lastMark!=null?S.marks.indexOf(lastMark):-1;S.marks.splice(i>=0?i:S.marks.length-1,1);lastMark=null;loopSeg=0;await saveSong(S);marksKey='';drawBar();toast('Last mark removed')};
-$('clearMarks').onclick=async()=>{S.marks=[];loopSeg=0;await saveSong(S);marksKey='';drawBar();toast('All line marks cleared')};
+$('undoMark').onclick=async()=>{if(!S.marks?.length)return;const i=lastMark!=null?S.marks.indexOf(lastMark):-1,k=i>=0?i:S.marks.length-1,old=S.marks[k];S.marks.splice(k,1);lastMark=null;fixLoopAfterMarks(old,null);await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('Last mark removed')};
+$('clearMarks').onclick=async()=>{S.marks=[];if(loopOn()){loopA=0;loopB=vid.duration}await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('All line marks cleared')};
 $('editSong').onclick=()=>{stopDrone();stopTeacher();stopMetro();clearInterval(pracTimer);openAdd(S)};
 $('delSong').onclick=()=>$('delConfirm').hidden=false;$('delNo').onclick=()=>$('delConfirm').hidden=true;
 $('delYes').onclick=async()=>{
