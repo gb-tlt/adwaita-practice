@@ -55,6 +55,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .today .tbig{font:400 22px/1.15 "Patrick Hand",cursive}
 .today small{color:var(--muted);font-size:13px}
 .today .btn{margin-left:auto;flex:none}
+.join{margin-top:8px;border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.join span{flex:1;min-width:220px;font-weight:700}
+.joinBox{margin-top:14px;border-top:1px solid var(--hair);padding-top:10px}
+.joinBox summary{cursor:pointer;font-weight:800;color:var(--lav-dd);min-height:36px;display:flex;align-items:center}
+.joinBox .row{margin-top:10px}
 .shelfHead{display:flex;align-items:center;gap:10px;margin-top:14px;padding:0 4px}
 .shelfHead h2{margin:0;font:400 26px "Patrick Hand",cursive}
 .sbar{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative}
@@ -67,13 +72,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sempty{padding:12px;color:var(--muted);font-size:14px}
 .sbar input{width:0;opacity:0;padding:0;border:1px solid transparent;border-radius:12px;font-size:16px;background:#fff;transition:width .25s,opacity .25s,padding .25s;min-height:44px}
 .sbar.open input{width:min(260px,40vw);opacity:1;padding:8px 12px;border-color:var(--hair);box-shadow:var(--shadow)}
-.carousel{flex:1;min-height:0;display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding:16px 6px 10px;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:center}
-.carousel::-webkit-scrollbar{display:none}
-.card{flex:0 0 min(210px,58vw);height:min(310px,100%);scroll-snap-align:center;background:#fff;border-radius:22px;padding:8px;border:5px solid;position:relative;display:flex;flex-direction:column;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}
+#home{display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#home .shelfHead{position:sticky;top:calc(-1*max(12px,env(safe-area-inset-top,0px)));z-index:5;margin:10px -4px 0;padding:10px 8px;background:rgba(246,242,253,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:0 0 18px 18px}
+.rowHead{display:flex;align-items:baseline;gap:10px;padding:14px 4px 0}
+.shelfHead h2{white-space:nowrap}
+.rowHead h3{margin:0;font:400 24px "Patrick Hand",cursive;color:var(--lav-dd)}
+.rowHead small{color:var(--muted);font-weight:700;font-size:13px}
+.strip{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overflow-y:hidden;padding:18px 6px 14px;scroll-snap-type:x proximity;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip .card{flex:0 0 160px;scroll-snap-align:start}
+.strip .card .art{height:140px;flex:none}
+.wall{columns:4 210px;column-gap:16px;padding:18px 4px 8px}
+.wall .card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 18px;width:100%;display:flex}
+.wall .card .art img{position:static;display:block;width:100%;height:auto;max-height:440px;object-fit:cover}
+.card{background:#fff;border-radius:22px;padding:7px;border:4px solid;position:relative;display:flex;flex-direction:column;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
 .card:active{transform:scale(.97)}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(47,37,69,.06),0 14px 30px rgba(47,37,69,.14)}}
 .card.treasure{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#8e5cc9,var(--gold),#8e5cc9) border-box}
 .card.sad .art{filter:saturate(.45) brightness(.97)}
-.card .art{flex:1;min-height:90px;border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.card .art{flex:none;min-height:90px;border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .card .art svg{width:56%;height:56%}
 .card .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card .nm{font:400 23px/1.1 "Patrick Hand",cursive;margin:8px 4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -109,15 +126,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:60vw}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--lav)}
 .dots i.on{background:var(--lav-d);width:20px;border-radius:5px}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 4px 0}
+.foot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 4px 24px}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:13px;height:13px;border-radius:4px;display:inline-block}
-.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
+.empty{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
 .empty h2{margin:0;font:400 34px/1.1 "Patrick Hand",cursive;color:var(--lav-dd)}
 .empty p{margin:0;color:var(--muted);max-width:420px}
 .empty .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.nomatch{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font:400 24px "Patrick Hand",cursive}
+.nomatch{min-height:30vh;display:flex;align-items:center;justify-content:center;color:var(--muted);font:400 24px "Patrick Hand",cursive}
 
 /* ---------- song page ---------- */
 .sHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -282,6 +299,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .sBody.nowords{grid-template-columns:minmax(0,1fr)}
   .sBody.nowords .tMain{flex-direction:column}
 }
+@media (max-width:600px){
+  .wall{columns:2;column-gap:10px}
+  .wall .card{margin-bottom:12px;border-width:3px;padding:5px;border-radius:18px}
+  .wall .card .nm{font-size:19px}
+  .wall .card .cam,.wall .card .edt{width:34px;height:34px;font-size:14px}
+}
 @media (max-width:560px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .sBody{grid-template-columns:minmax(0,1fr)}
@@ -321,6 +344,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div><div class="tbig" id="todayBig"></div><small id="todaySmall"></small></div>
     <button class="btn pri" id="todayGo">Sing it ♪</button>
   </div>
+  <div class="join glass" id="join" hidden><span id="joinTxt"></span><button class="btn pri" id="joinYes">Join them</button><button class="btn" id="joinNo">Not now</button></div>
   <div class="shelfHead">
     <h2>My songs</h2>
     <div class="sbar" id="sbar">
@@ -331,18 +355,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button class="btn pri" id="addBtn">✚ Add song</button>
     </div>
   </div>
-  <div class="carousel" id="car"></div>
+  <section class="todayRow" id="todayRow" hidden>
+    <div class="rowHead"><h3>Sing today</h3><small>swipe sideways ⟷</small></div>
+    <div class="strip" id="strip"></div>
+  </section>
+  <div class="rowHead wallHead" id="wallHead"><h3>All my songs</h3><small id="wallCount"></small></div>
+  <div class="wall" id="car"></div>
   <div class="nomatch" id="nomatch" hidden>No song matches that. Try another word.</div>
   <div class="empty" id="empty" hidden>
     <svg width="120" height="120"><use href="#lamp"/></svg>
     <h2>Your song shelf is waiting</h2>
     <p>Add the first song your teacher sent. Each one gets its own card, and the card changes colour as you practise.</p>
     <div class="row"><button class="btn pri" id="emptyAdd">✚ Add my first song</button><button class="btn" id="emptySample">Try a sample song</button></div>
-  </div>
-  <div class="nav" id="nav">
-    <button class="btn icon" id="prevC" aria-label="Previous song">‹</button>
-    <div class="dots" id="dots"></div>
-    <button class="btn icon" id="nextC" aria-label="Next song">›</button>
   </div>
   <div class="foot">
     <div class="legend" id="legend"></div>
@@ -500,6 +524,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
     <div class="row"><button type="submit" class="btn gold">✓ Save</button><button type="button" class="btn" id="qeMore">Words, recording, doodle ›</button></div>
     <div class="row"><button type="button" class="btn" id="qeCancel">Cancel</button></div>
+    <details class="joinBox" id="qeJoinBox"><summary>Join into another song ›</summary>
+      <p class="sub" style="margin:6px 0 10px">If this is really the next part of another song, join it in. Its recording, line marks, colour and words move across, and this card goes away.</p>
+      <div class="f"><label for="qeJoin">Join into</label><select id="qeJoin"></select></div>
+      <div class="row"><button type="button" class="btn pri" id="qeJoinGo">Join</button></div>
+    </details>
   </form>
 </div>
 
@@ -678,6 +707,9 @@ function sortSongs(){
     return (a.last||0)-(b.last||0);
   });
 }
+/* Pinterest-style wall: each card gets its own height, so the wall looks hand-arranged */
+const HEIGHTS=[190,250,215,280,200,235,265,180];
+const hOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return HEIGHTS[h%HEIGHTS.length]};
 function cardHTML(s){
   const L=level(s.count),sad=isSad(s);
   const np=(s.parts||[]).length;
@@ -687,7 +719,7 @@ function cardHTML(s){
   const when=sad?Math.round((Date.now()-s.last)/DAY)+' days ago':np>1?np+' parts':'sung '+s.count+'×';
   return `<div class="card${L.treasure?' treasure':''}${sad?' sad':''}" data-id="${esc(s.id)}" style="${L.treasure?'':'border-color:'+L.c}" role="button" tabindex="0" aria-label="${esc(s.name)}">
     ${tag?`<span class="tag" style="${tagStyle}">${tag}</span>`:''}
-    <div class="art" style="background:${esc(s.bg||BGS[0])}">${artHTML(s)}<button class="cam" aria-label="Add my doodle to ${esc(s.name)}">📷</button><button class="edt" aria-label="Edit ${esc(s.name)}">✏️</button></div>${np>1?`<div class="stripe" aria-label="Part colours">${s.parts.map(p=>`<i style="background:${level(p.count).c}"></i>`).join('')}</div>`:''}
+    <div class="art" style="background:${esc(s.bg||BGS[0])};${s.hasDoodle?'':'height:'+hOf(s.id)+'px'}">${artHTML(s)}<button class="cam" aria-label="Add my doodle to ${esc(s.name)}">📷</button><button class="edt" aria-label="Edit ${esc(s.name)}">✏️</button></div>${np>1?`<div class="stripe" aria-label="Part colours">${s.parts.map(p=>`<i style="background:${level(p.count).c}"></i>`).join('')}</div>`:''}
     <div class="nm">${esc(s.name)}</div><div class="meta">${esc(meta)} · ${when}</div></div>`;
 }
 function renderHome(){
@@ -697,10 +729,16 @@ function renderHome(){
   $('stPoints').textContent='⭐ '+stats.points;
   $('stStars').textContent='✦ '+stats.stars+(stats.stars===1?' star':' stars');
   const has=songs.length>0;
-  $('empty').hidden=has;$('car').hidden=!has;$('nav').hidden=!has;$('sbar').style.visibility=has?'visible':'hidden';
-  $('car').innerHTML=order.map(cardHTML).join('');
-  $('dots').innerHTML=order.map(()=>'<i></i>').join('');
-  order.forEach(s=>{if(s.hasDoodle)paintArt($('car').querySelector(`[data-id="${CSS.escape(s.id)}"] .art`),s)});
+  $('empty').hidden=has;$('car').hidden=!has;$('wallHead').hidden=!has;$('sbar').style.visibility=has?'visible':'hidden';
+  // the wall: every song, newest first
+  const wall=[...songs].sort((a,b)=>(b.newest||b.created)-(a.newest||a.created));
+  $('car').innerHTML=wall.map(cardHTML).join('');
+  $('wallCount').textContent=has?songs.length+(songs.length===1?' song':' songs'):'';
+  // the sideways row: songs that want her today (sad, new, or not sung for a while)
+  const want=order.filter(s=>isSad(s)||s.count<4||(s.last&&Date.now()-s.last>5*DAY)).slice(0,10);
+  $('todayRow').hidden=!want.length||songs.length<3;
+  $('strip').innerHTML=want.map(cardHTML).join('');
+  for(const box of [$('car'),$('strip')])for(const s of songs)if(s.hasDoodle){const el=box.querySelector(`[data-id="${CSS.escape(s.id)}"] .art`);if(el)paintArt(el,s)}
   // today's nudge
   const sad=order.find(isSad);
   const stale=[...songs].filter(s=>s.count>=2&&s.last&&Date.now()-s.last>7*DAY).sort((a,b)=>a.last-b.last)[0];
@@ -713,27 +751,26 @@ function renderHome(){
     $('todayBig').textContent=sad?`"${pick.name}" misses you`:stale?`Time to visit "${pick.name}"`:`Keep going with "${pick.name}"`;
     $('todaySmall').textContent=sad?`Not sung for ${Math.round((Date.now()-pick.last)/DAY)} days · one practice makes it shine again`:stale?`Last sung ${Math.round((Date.now()-pick.last)/DAY)} days ago`:`It is new · every practice moves its colour`;
   }
+  const j=joinSuggestion();$('join').hidden=!j;
+  if(j)$('joinTxt').textContent=`"${j[0].name}" looks like the next part of "${j[1].name}". Join them into one song?`;
   $('composers').innerHTML=[...new Set(songs.map(x=>(x.composer||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}"></option>`).join('');
-  filter();markDot();
+  filter();
 }
 let todayId=null;
 $('todayGo').onclick=()=>todayId&&openSong(todayId);
 $('legend').innerHTML=LEVELS.map(l=>`<span><i style="background:${l.c}"></i>${l.name}</span>`).join('');
 
 const car=$('car');
-car.addEventListener('click',e=>{
+function onCard(e){
   const card=e.target.closest('.card');if(!card)return;
   if(e.target.closest('.cam')){e.stopPropagation();camFor=card.dataset.id;$('camIn').click();return}
   if(e.target.closest('.edt')){e.stopPropagation();quickEdit(card.dataset.id);return}
   openSong(card.dataset.id);
-});
-car.addEventListener('keydown',e=>{const card=e.target.closest('.card');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSong(card.dataset.id)}});
-const cardW=()=>{const c=car.querySelector('.card:not([hidden])');return c?c.offsetWidth+16:220};
-const stepC=d=>car.scrollBy({left:d*cardW(),behavior:'smooth'});
-$('prevC').onclick=()=>stepC(-1);$('nextC').onclick=()=>stepC(1);
-function markDot(){const i=Math.round(car.scrollLeft/cardW());[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===Math.min(i,order.length-1)))}
-car.addEventListener('scroll',markDot,{passive:true});
-car.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){car.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+}
+const onKey=e=>{const card=e.target.closest('.card');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSong(card.dataset.id)}};
+for(const box of [car,$('strip')]){box.addEventListener('click',onCard);box.addEventListener('keydown',onKey)}
+const strip=$('strip');
+const stepC=d=>strip.scrollBy({left:d*176,behavior:'smooth'});
 document.addEventListener('keydown',e=>{
   if(!$('home').hidden&&!e.target.closest('input,textarea')){if(e.key==='ArrowRight')stepC(1);if(e.key==='ArrowLeft')stepC(-1)}
   if(!$('song').hidden&&!e.target.closest('input,textarea,select')){if(e.key==='ArrowRight')goLine(1);if(e.key==='ArrowLeft')goLine(-1);if(e.key===' '){e.preventDefault();toggleTeacher()}}
@@ -758,7 +795,7 @@ function filter(){
   const q=$('q').value.trim().toLowerCase();let n=0;
   car.querySelectorAll('.card').forEach(c=>{const s=songs.find(x=>x.id===c.dataset.id);const hit=!q||[s.name,s.ragam,s.talam,s.composer].join(' ').toLowerCase().includes(q);c.hidden=!hit;if(hit)n++});
   $('nomatch').hidden=!(songs.length&&n===0);
-  $('dots').style.visibility=q?'hidden':'visible';
+  if(songs.length>=3)$('todayRow').hidden=!!q||!$('strip').children.length;
 }
 
 /* camera on card */
@@ -1177,6 +1214,40 @@ $('aShr').innerHTML=NOTES.map((n,i)=>`<button type="button" data-i="${i}">${n}${
 $('aStart').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-i="${i}"><i style="background:${l.c}"></i>${['Just taught','Learning','Getting there','Good','Strong','I know it well'][i]}</button>`).join('');
 $('aBg').innerHTML=BGS.map((c,i)=>`<button type="button" data-i="${i}" style="background:${c}" aria-label="Background colour ${i+1}"></button>`).join('');
 
+/* joining two songs: the second becomes part(s) of the first */
+const normName=x=>String(x||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function joinSuggestion(){
+  const no=stats.noJoin||[];let best=null;
+  for(const dst of songs)for(const src of songs){
+    if(src===dst)continue;const a=normName(dst.name),b=normName(src.name);
+    if(a&&b.startsWith(a+' ')&&!no.includes(src.id+'>'+dst.id)&&(!best||a.length>normName(best[1].name).length))best=[src,dst];
+  }
+  return best;
+}
+async function moveBlob(from,to){const b=await get('blobs',from);if(b){await setBlob(to,b);await dropBlob(from)}}
+async function joinSongs(srcId,dstId){
+  const src=songs.find(x=>x.id===srcId),dst=songs.find(x=>x.id===dstId);if(!src||!dst||src===dst)return;
+  const rest=normName(src.name).startsWith(normName(dst.name)+' ')?src.name.trim().slice(dst.name.trim().length).replace(/^[\s\-–:,.]+/,'').trim():'';
+  src.parts.forEach((p,i)=>{
+    if(src.parts.length===1)p.name=rest||(/^part \d+$/i.test(p.name)?src.name:p.name);
+    else if(rest&&/^part \d+$/i.test(p.name))p.name=rest+' '+(i+1);
+  });
+  dst.parts=[...dst.parts,...src.parts].map((p,i)=>[p,i]).sort((x,y)=>String(x[0].taught||'').localeCompare(String(y[0].taught||''))||x[1]-y[1]).map(x=>x[0]);
+  for(const k of ['swaram','sahityam']){
+    const a=dst.words?.[k]||{ta:'',en:''},b=src.words?.[k]||{ta:'',en:''};
+    if((b.ta||'').trim()||(b.en||'').trim()){
+      dst.words=dst.words||{};dst.words[k]={ta:[a.ta,b.ta].filter(x=>(x||'').trim()).join('\n'),en:[a.en,b.en].filter(x=>(x||'').trim()).join('\n'),enEdited:!!(a.enEdited||b.enEdited)};
+    }
+  }
+  if(!dst.hasPage&&src.hasPage){await moveBlob(src.id+':page',dst.id+':page');dst.hasPage=true}else if(src.hasPage)await dropBlob(src.id+':page');
+  if(!dst.hasDoodle&&src.hasDoodle){await moveBlob(src.id+':doodle',dst.id+':doodle');dst.hasDoodle=true}else if(src.hasDoodle)await dropBlob(src.id+':doodle');
+  for(const f of ['composer','ragam','aro','ava','link'])if(!dst[f]&&src[f])dst[f]=src[f];
+  rollup(dst);await saveSong(dst);await del('songs',src.id);songs=songs.filter(x=>x!==src);
+  renderHome();toast(`"${src.name}" is now a part of "${dst.name}" ✿`);confetti();
+}
+$('joinYes').onclick=()=>{const j=joinSuggestion();if(j)joinSongs(j[0].id,j[1].id)};
+$('joinNo').onclick=async()=>{const j=joinSuggestion();if(!j)return;stats.noJoin=[...(stats.noJoin||[]),j[0].id+'>'+j[1].id];await saveStats();renderHome()};
+
 /* quick edit from a card on the home page */
 let qeId=null;
 $('qeRagam').innerHTML=$('aRagam').innerHTML;$('qeTalam').innerHTML=$('aTalam').innerHTML;
@@ -1184,6 +1255,10 @@ function quickEdit(id){
   const s=songs.find(x=>x.id===id);if(!s)return;qeId=id;
   $('qeName').value=s.name;$('qeComp').value=s.composer||'';
   $('qeRagam').value=RAGAMS[s.ragam]?s.ragam:(s.ragam?'Other':'');$('qeTalam').value=s.talam||'Adi';
+  const others=songs.filter(x=>x.id!==id).sort((a,b)=>a.name.localeCompare(b.name));
+  $('qeJoin').innerHTML='<option value="">Choose the song it belongs to</option>'+others.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  const guess=others.find(x=>normName(s.name).startsWith(normName(x.name)+' '));if(guess)$('qeJoin').value=guess.id;
+  $('qeJoinBox').hidden=!others.length;$('qeJoinBox').open=false;
   $('qe').hidden=false;setTimeout(()=>$('qeName').focus(),50);
 }
 const qeClose=()=>{$('qe').hidden=true;qeId=null};
@@ -1198,6 +1273,7 @@ $('qeForm').addEventListener('submit',async e=>{
   if(rg!=='Other'&&rg!==s.ragam){s.ragam=rg;const r=RAGAMS[rg];if(r){s.aro=r[0];s.ava=r[1]}}
   await saveSong(s);qeClose();renderHome();toast(`"${s.name}" updated ✿`);
 });
+$('qeJoinGo').onclick=async()=>{const src=qeId,dst=$('qeJoin').value;if(!src||!dst)return;qeClose();await joinSongs(src,dst)};
 $('qeMore').onclick=()=>{const s=songs.find(x=>x.id===qeId);qeClose();if(s)openAdd(s)};
 
 function openAdd(song){
@@ -1205,6 +1281,7 @@ function openAdd(song){
   A=editing?JSON.parse(JSON.stringify(song)):{id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',composer:'',ragam:'',aro:'',ava:'',talam:'Adi',shruti:MY_SHRUTI,taught:today(),created:Date.now(),count:0,last:null,bg:BGS[songs.length%BGS.length],art:ARTS[songs.length%ARTS.length],words:{swaram:{ta:'',en:'',enEdited:false},sahityam:{ta:'',en:'',enEdited:false}},hasDoodle:false,hasPage:false,link:''};
   if(!editing)A.parts=[makePart(A.id,'Part 1',today())];
   A._editing=editing;aFiles={};aKind='swaram';
+  ['aRec','aPage','aDood','aDood2'].forEach(k=>{try{$(k).value=''}catch(_){}});
   $('aTitle').textContent=editing?'Edit song ✿':'Add a new song ✿';
   $('journey').hidden=editing;$('startWrap').hidden=editing;
   $('aName').value=A.name;$('aComp').value=A.composer;$('aRagam').value=RAGAMS[A.ragam]?A.ragam:(A.ragam?'Other':'');$('aTalam').value=A.talam||'Adi';
