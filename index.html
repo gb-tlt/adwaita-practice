@@ -47,6 +47,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ---------- home ---------- */
 .hello{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 4px}
 .hello .app{font-size:12px;font-weight:800;color:var(--muted)}
+.namePen{border:1px solid var(--hair);background:#fff;border-radius:50%;width:38px;height:38px;font-size:15px;vertical-align:middle;box-shadow:0 2px 8px rgba(47,37,69,.12);margin-left:4px}
+.namePreview{font:400 34px/1.1 "Patrick Hand",cursive;color:var(--lav-dd);margin-top:4px}
 .hello h1{margin:0;font:400 clamp(30px,4vw,40px)/1.05 "Patrick Hand",cursive;color:var(--lav-dd)}
 .stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .pill{border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
@@ -345,7 +347,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <!-- ================= HOME ================= -->
 <section class="view" id="home">
   <div class="hello">
-    <div><div class="app">Advaita's Practice</div><h1>Hi Advaita ✿</h1></div>
+    <div><div class="app" id="appName">Advaita's Practice</div><h1><span id="hiName">Hi Advaita ✿</span> <button class="namePen" id="namePen" aria-label="Change how your name is spelled">✏️</button></h1></div>
     <div class="stats">
       <span class="pill glass" id="stStreak">🔥 0 days</span>
       <span class="pill glass" id="stPoints">⭐ 0</span>
@@ -567,6 +569,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="row"><button type="submit" class="btn gold" id="apGo">✓ Add part</button><button type="button" class="btn" id="apCancel">Cancel</button></div>
     <div class="row" id="apDelRow"><button type="button" class="btn danger" id="apDel">🗑 Delete this part</button></div>
     <div class="confirm" id="apDelConfirm" hidden style="margin-top:10px"><span>Delete this part and its recording?</span><button type="button" class="btn danger" id="apDelYes">Yes, delete</button><button type="button" class="btn" id="apDelNo">Keep it</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="nm" hidden role="dialog" aria-modal="true" aria-labelledby="nmT">
+  <form class="in" id="nmForm">
+    <h2 id="nmT">Your name</h2>
+    <div class="f"><label for="nmIn">How should the app spell your name?</label><input id="nmIn" autocomplete="off" maxlength="30"></div>
+    <div class="f" style="margin-top:12px"><label>Shown as</label><div class="namePreview" id="nmPrev"></div></div>
+    <div class="row"><button type="submit" class="btn gold">✓ Save</button><button type="button" class="btn" id="nmCancel">Cancel</button></div>
   </form>
 </div>
 
@@ -1442,14 +1453,24 @@ function confetti(){
     if(++f<120)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})();
 }
 
+/* her name, spelled her way */
+const userName=()=>(stats.name||'Advaita').trim()||'Advaita';
+function paintName(){$('hiName').textContent=`Hi ${userName()} ✿`;$('appName').textContent=`${userName()}'s Practice`}
+$('namePen').onclick=()=>{$('nmIn').value=userName();$('nmPrev').textContent=`Hi ${userName()} ✿`;$('nm').hidden=false;setTimeout(()=>{$('nmIn').focus();$('nmIn').select()},50)};
+$('nmIn').addEventListener('input',()=>{$('nmPrev').textContent=`Hi ${$('nmIn').value.trim()||'…'} ✿`});
+$('nmCancel').onclick=()=>$('nm').hidden=true;
+$('nm').addEventListener('click',e=>{if(e.target===$('nm'))$('nm').hidden=true});
+$('nmForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('nmIn').value.trim();if(!v){$('nmIn').focus();return}
+  stats.name=v;await saveStats();paintName();$('nm').hidden=true;toast(`Hi ${v} ✿`)});
+
 /* ================= start ================= */
-const APP_VERSION='9 · 22 Dec 2026';$('ver').textContent='Version '+APP_VERSION;
+const APP_VERSION='10 · 22 Dec 2026';$('ver').textContent='Version '+APP_VERSION;
 (async()=>{
   try{db=await openDB();songs=(await getAll('songs')).map(migrate);stats=Object.assign(stats,await get('meta','stats')||{});
     for(const x of songs)if(x._migrated){delete x._migrated;await saveSong(x)}}
   catch(e){toast('This browser is blocking storage, so songs will not be kept.');db=null}
   try{navigator.storage?.persist?.()}catch(e){}
-  renderHome();
+  paintName();renderHome();
   try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
 })();
 }
