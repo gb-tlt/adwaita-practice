@@ -55,8 +55,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .today .tbig{font:400 22px/1.15 "Patrick Hand",cursive}
 .today small{color:var(--muted);font-size:13px}
 .today .btn{margin-left:auto;flex:none}
-.join{margin-top:8px;border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.join span{flex:1;min-width:220px;font-weight:700}
+.join{margin-top:10px;border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#fff0f6,#f1e7ff);border:2px solid #e7a3c3;animation:jglow 2.4s ease-in-out infinite}
+.join .jTxt{flex:1;min-width:220px;font-weight:800;color:#7d2e57}
+.join .jIcon{font-size:24px;display:inline-block;animation:jwig 2.4s ease-in-out infinite}
+.join .jBtns{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes jglow{0%,100%{box-shadow:0 0 0 0 rgba(199,106,149,.45)}55%{box-shadow:0 0 0 10px rgba(199,106,149,0)}}
+@keyframes jwig{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-14deg)}86%{transform:rotate(12deg)}94%{transform:rotate(-6deg)}}
+.card.joinHint{outline:3px dashed #c76a95;outline-offset:5px;animation:jglow 2.4s ease-in-out infinite}
+.card.joinHint::after{content:"🔗 join?";position:absolute;left:10px;top:-14px;background:#c76a95;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.ver{font-size:12px;color:var(--muted);width:100%;text-align:center;opacity:.8}
 .joinBox{margin-top:14px;border-top:1px solid var(--hair);padding-top:10px}
 .joinBox summary{cursor:pointer;font-weight:800;color:var(--lav-dd);min-height:36px;display:flex;align-items:center}
 .joinBox .row{margin-top:10px}
@@ -350,7 +357,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div><div class="tbig" id="todayBig"></div><small id="todaySmall"></small></div>
     <button class="btn pri" id="todayGo">Sing it ♪</button>
   </div>
-  <div class="join glass" id="join" hidden><span id="joinTxt"></span><button class="btn pri" id="joinYes">Join them</button><button class="btn" id="joinNo">Not now</button></div>
+  <div class="join" id="join" hidden role="status">
+    <span class="jIcon" aria-hidden="true">🔗</span><span class="jTxt" id="joinTxt"></span>
+    <span class="jBtns" id="joinBtns"><button class="btn pri" id="joinYes">Join them</button><button class="btn icon" id="joinX" aria-label="Close">✕</button></span>
+    <span class="jBtns" id="joinAsk" hidden><button class="btn" id="joinLater">Merge later</button><button class="btn" id="joinNever">Don't ask again</button></span>
+  </div>
   <div class="shelfHead">
     <h2>My songs</h2>
     <div class="sbar" id="sbar">
@@ -376,6 +387,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </div>
   <div class="foot">
     <div class="legend" id="legend"></div>
+    <div class="ver" id="ver"></div>
   </div>
   <input id="camIn" type="file" accept="image/*" hidden>
 </section>
@@ -388,6 +400,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div><h1 id="sName"></h1><small id="sMeta"></small></div>
     <span class="prac" id="prac">🎵 practising…</span>
     <button class="btn" id="toolsBtn">✏️ Tools</button>
+  </div>
+  <div class="join" id="sjoin" hidden role="status">
+    <span class="jIcon" aria-hidden="true">🔗</span><span class="jTxt" id="sjoinTxt"></span>
+    <span class="jBtns" id="sjoinBtns"><button class="btn pri" id="sjoinYes">Join them</button><button class="btn icon" id="sjoinX" aria-label="Close">✕</button></span>
+    <span class="jBtns" id="sjoinAsk" hidden><button class="btn" id="sjoinLater">Merge later</button><button class="btn" id="sjoinNever">Don't ask again</button></span>
   </div>
   <div class="sBody">
     <div class="box glass" id="shBox">
@@ -756,8 +773,8 @@ function renderHome(){
     $('todayBig').textContent=sad?`"${pick.name}" misses you`:stale?`Time to visit "${pick.name}"`:`Keep going with "${pick.name}"`;
     $('todaySmall').textContent=sad?`Not sung for ${Math.round((Date.now()-pick.last)/DAY)} days · one practice makes it shine again`:stale?`Last sung ${Math.round((Date.now()-pick.last)/DAY)} days ago`:`It is new · every practice moves its colour`;
   }
-  const j=joinSuggestion();$('join').hidden=!j;
-  if(j)$('joinTxt').textContent=`"${j[0].name}" looks like the next part of "${j[1].name}". Join them into one song?`;
+  const j=joinSuggestion();
+  showJoinBar('join',j,j?`"${j[0].name}" looks like the next part of "${j[1].name}". Join them into one song?`:'');
   $('composers').innerHTML=[...new Set(songs.map(x=>(x.composer||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}"></option>`).join('');
   filter();
 }
@@ -817,6 +834,7 @@ function filter(){
   const q=$('q').value.trim().toLowerCase();const n=layoutWall(true);
   $('nomatch').hidden=!(songs.length&&n===0);
   if(songs.length>=3)$('todayRow').hidden=!!q||!$('strip').children.length;
+  markJoinCards();
 }
 
 /* camera on card */
@@ -849,6 +867,8 @@ async function openSong(id){
   $('slowBtn').classList.remove('on');$('slowBtn').textContent='🐢 Slower';
   $('talaNote').textContent=S.talam?`${S.talam} · ${TALAMS[S.talam]||8} beats`:'';
   syncSegs();renderWords();
+  const jp=pairFor(S.id);
+  showJoinBar('sjoin',jp,!jp?'':jp[0].id===S.id?`This looks like the next part of "${jp[1].name}". Join it in as a part?`:`"${jp[0].name}" looks like the next part of this song. Join it in?`);
   // start on the part that needs the most attention (the newest if tied)
   whole=false;let best=0;S.parts.forEach((p,i)=>{if((p.count||0)<=(S.parts[best].count||0))best=i});
   await loadPart(best);
@@ -1237,13 +1257,36 @@ $('aBg').innerHTML=BGS.map((c,i)=>`<button type="button" data-i="${i}" style="ba
 
 /* joining two songs: the second becomes part(s) of the first */
 const normName=x=>String(x||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-function joinSuggestion(){
-  const no=stats.noJoin||[];let best=null;
-  for(const dst of songs)for(const src of songs){
-    if(src===dst)continue;const a=normName(dst.name),b=normName(src.name);
-    if(a&&b.startsWith(a+' ')&&!no.includes(src.id+'>'+dst.id)&&(!best||a.length>normName(best[1].name).length))best=[src,dst];
+const snoozed=new Set();   // "merge later": hidden until the app is opened again
+function joinPairs(){
+  const no=stats.noJoin||[],out=[];
+  for(const src of songs){
+    let best=null;
+    for(const dst of songs){
+      if(src===dst)continue;const a=normName(dst.name),b=normName(src.name),k=src.id+'>'+dst.id;
+      if(a&&b.startsWith(a+' ')&&!no.includes(k)&&!snoozed.has(k)&&(!best||a.length>normName(best.name).length))best=dst;
+    }
+    if(best)out.push([src,best]);
   }
-  return best;
+  return out;
+}
+const joinSuggestion=()=>joinPairs()[0]||null;
+const pairFor=id=>joinPairs().find(([a,b])=>a.id===id||b.id===id)||null;
+/* one banner component, used on the home page and on a song's page */
+function showJoinBar(pre,pair,text){
+  $(pre).hidden=!pair;$(pre+'Btns').hidden=false;$(pre+'Ask').hidden=true;
+  if(!pair)return;$(pre).dataset.k=pair[0].id+'>'+pair[1].id;$(pre+'Txt').textContent=text;
+}
+function wireJoinBar(pre,after){
+  const pair=()=>{const [a,b]=($(pre).dataset.k||'').split('>');return [songs.find(x=>x.id===a),songs.find(x=>x.id===b)]};
+  $(pre+'Yes').onclick=async()=>{const [a,b]=pair();if(a&&b){await joinSongs(a.id,b.id);after('joined',a,b)}};
+  $(pre+'X').onclick=()=>{$(pre+'Btns').hidden=true;$(pre+'Ask').hidden=false};
+  $(pre+'Later').onclick=()=>{snoozed.add($(pre).dataset.k);$(pre).hidden=true;toast('Okay, I\'ll ask again next time ✿');after('later')};
+  $(pre+'Never').onclick=async()=>{stats.noJoin=[...(stats.noJoin||[]),$(pre).dataset.k];await saveStats();$(pre).hidden=true;toast('Okay, I won\'t ask about these two again');after('never')};
+}
+function markJoinCards(){
+  const ids=new Set(joinPairs().flatMap(([a,b])=>[a.id,b.id]));
+  document.querySelectorAll('#car .card,#strip .card').forEach(c=>c.classList.toggle('joinHint',ids.has(c.dataset.id)));
 }
 async function moveBlob(from,to){const b=await get('blobs',from);if(b){await setBlob(to,b);await dropBlob(from)}}
 async function joinSongs(srcId,dstId){
@@ -1266,8 +1309,8 @@ async function joinSongs(srcId,dstId){
   rollup(dst);await saveSong(dst);await del('songs',src.id);songs=songs.filter(x=>x!==src);
   renderHome();toast(`"${src.name}" is now a part of "${dst.name}" ✿`);confetti();
 }
-$('joinYes').onclick=()=>{const j=joinSuggestion();if(j)joinSongs(j[0].id,j[1].id)};
-$('joinNo').onclick=async()=>{const j=joinSuggestion();if(!j)return;stats.noJoin=[...(stats.noJoin||[]),j[0].id+'>'+j[1].id];await saveStats();renderHome()};
+wireJoinBar('join',()=>renderHome());
+wireJoinBar('sjoin',(what,a,b)=>{if(what==='joined')openSong(b.id);else markJoinCards()});
 
 /* quick edit from a card on the home page */
 let qeId=null;
@@ -1400,6 +1443,7 @@ function confetti(){
 }
 
 /* ================= start ================= */
+const APP_VERSION='9 · 22 Dec 2026';$('ver').textContent='Version '+APP_VERSION;
 (async()=>{
   try{db=await openDB();songs=(await getAll('songs')).map(migrate);stats=Object.assign(stats,await get('meta','stats')||{});
     for(const x of songs)if(x._migrated){delete x._migrated;await saveSong(x)}}
