@@ -78,12 +78,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .shelfHead h2{white-space:nowrap}
 .rowHead h3{margin:0;font:400 24px "Patrick Hand",cursive;color:var(--lav-dd)}
 .rowHead small{color:var(--muted);font-weight:700;font-size:13px}
+.todayRow{margin:16px 0 4px;padding:6px 12px 4px;border-radius:26px;background:linear-gradient(135deg,#ffe3ec 0%,#f3e6ff 55%,#fff1da 100%);border:1.5px solid rgba(199,106,149,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 24px rgba(199,106,149,.10)}
+.todayRow .rowHead h3{color:#b0457a}
+.todayRow .rowHead h3::before{content:"✦ ";color:var(--gold)}
+.todayRow .strip .card{box-shadow:0 6px 18px rgba(176,69,122,.14)}
 .strip{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overflow-y:hidden;padding:18px 6px 14px;scroll-snap-type:x proximity;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .strip .card{flex:0 0 160px;scroll-snap-align:start}
 .strip .card .art{height:140px;flex:none}
-.wall{columns:4 210px;column-gap:16px;padding:18px 4px 8px}
-.wall .card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 18px;width:100%;display:flex}
+.wall{display:flex;align-items:flex-start;gap:16px;padding:18px 4px 8px}
+.wall .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:18px}
+.wall .card{width:100%;display:flex}
 .wall .card .art img{position:static;display:block;width:100%;height:auto;max-height:440px;object-fit:cover}
 .card{background:#fff;border-radius:22px;padding:7px;border:4px solid;position:relative;display:flex;flex-direction:column;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
 .card:active{transform:scale(.97)}
@@ -300,8 +305,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .sBody.nowords .tMain{flex-direction:column}
 }
 @media (max-width:600px){
-  .wall{columns:2;column-gap:10px}
-  .wall .card{margin-bottom:12px;border-width:3px;padding:5px;border-radius:18px}
+  .wall{gap:10px}
+  .wall .col{gap:12px}
+  .wall .card{border-width:3px;padding:5px;border-radius:18px}
   .wall .card .nm{font-size:19px}
   .wall .card .cam,.wall .card .edt{width:34px;height:34px;font-size:14px}
 }
@@ -731,14 +737,13 @@ function renderHome(){
   const has=songs.length>0;
   $('empty').hidden=has;$('car').hidden=!has;$('wallHead').hidden=!has;$('sbar').style.visibility=has?'visible':'hidden';
   // the wall: every song, newest first
-  const wall=[...songs].sort((a,b)=>(b.newest||b.created)-(a.newest||a.created));
-  $('car').innerHTML=wall.map(cardHTML).join('');
+  /* wall is laid out by layoutWall(), called from filter() below */
   $('wallCount').textContent=has?songs.length+(songs.length===1?' song':' songs'):'';
   // the sideways row: songs that want her today (sad, new, or not sung for a while)
   const want=order.filter(s=>isSad(s)||s.count<4||(s.last&&Date.now()-s.last>5*DAY)).slice(0,10);
   $('todayRow').hidden=!want.length||songs.length<3;
   $('strip').innerHTML=want.map(cardHTML).join('');
-  for(const box of [$('car'),$('strip')])for(const s of songs)if(s.hasDoodle){const el=box.querySelector(`[data-id="${CSS.escape(s.id)}"] .art`);if(el)paintArt(el,s)}
+  for(const box of [$('strip')])for(const s of songs)if(s.hasDoodle){const el=box.querySelector(`[data-id="${CSS.escape(s.id)}"] .art`);if(el)paintArt(el,s)}
   // today's nudge
   const sad=order.find(isSad);
   const stale=[...songs].filter(s=>s.count>=2&&s.last&&Date.now()-s.last>7*DAY).sort((a,b)=>a.last-b.last)[0];
@@ -791,9 +796,25 @@ function drop(){
 }
 $('sdrop').addEventListener('pointerdown',e=>e.preventDefault());
 $('sdrop').addEventListener('click',e=>{const b=e.target.closest('.sitem');if(!b)return;$('sdrop').hidden=true;$('q').value='';filter();$('sbar').classList.remove('open');openSong(b.dataset.id)});
+let wallCols=0,wallKey='';
+const colCount=()=>{const w=car.clientWidth||innerWidth;return w>=1000?4:w>=700?3:2};
+function layoutWall(force){
+  const q=$('q').value.trim().toLowerCase();
+  const list=[...songs].sort((a,b)=>(b.newest||b.created)-(a.newest||a.created)).filter(s=>!q||[s.name,s.ragam,s.talam,s.composer].join(' ').toLowerCase().includes(q));
+  const n=colCount(),key=n+'|'+list.map(s=>s.id).join(',');
+  if(!force&&key===wallKey)return list.length;wallKey=key;wallCols=n;
+  const cols=Array.from({length:n},()=>({h:0,html:[]}));
+  for(const s of list){
+    const est=(s.hasDoodle?(s._ratio?Math.min(440,220*s._ratio):260):hOf(s.id))+92;
+    const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html.push(cardHTML(s));c.h+=est+18;
+  }
+  car.innerHTML=cols.map(c=>`<div class="col">${c.html.join('')}</div>`).join('');
+  for(const s of list)if(s.hasDoodle){const el=car.querySelector(`[data-id="${CSS.escape(s.id)}"] .art`);if(el)paintArt(el,s).then(()=>{const im=el.querySelector('img');if(im&&!s._ratio)im.addEventListener('load',()=>{s._ratio=im.naturalHeight/im.naturalWidth},{once:true})})}
+  return list.length;
+}
+const wallRO=new ResizeObserver(()=>{if(!$('home').hidden&&colCount()!==wallCols)layoutWall(true)});wallRO.observe(car);
 function filter(){
-  const q=$('q').value.trim().toLowerCase();let n=0;
-  car.querySelectorAll('.card').forEach(c=>{const s=songs.find(x=>x.id===c.dataset.id);const hit=!q||[s.name,s.ragam,s.talam,s.composer].join(' ').toLowerCase().includes(q);c.hidden=!hit;if(hit)n++});
+  const q=$('q').value.trim().toLowerCase();const n=layoutWall(true);
   $('nomatch').hidden=!(songs.length&&n===0);
   if(songs.length>=3)$('todayRow').hidden=!!q||!$('strip').children.length;
 }
