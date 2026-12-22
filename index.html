@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sdrop{position:absolute;top:calc(100% + 8px);right:0;width:min(380px,calc(100vw - 32px));max-height:min(52vh,420px);overflow:auto;border-radius:18px;padding:6px;z-index:6;background:rgba(255,255,255,.97)}
 .sitem{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:12px;min-height:48px}
 .sitem:hover,.sitem:focus-visible{background:var(--lav-l)}
-.sitem i{width:14px;height:14px;border-radius:4px;flex:none}
+.sitem small i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .sitem b{display:block;font-weight:800;font-size:16px}
 .sitem small{display:block;color:var(--muted);font-size:13px}
 .sempty{padding:12px;color:var(--muted);font-size:14px}
@@ -86,6 +86,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sheet .grid{gap:10px}
 .sheet .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .sheet .row .btn{flex:1}
+.stripe{display:flex;gap:3px;margin:7px 4px 0;height:8px}
+.stripe i{flex:1;border-radius:4px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.parts:empty{display:none}
+.pt{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13.5px;min-height:40px;color:var(--ink)}
+.pt.on{background:var(--lav-dd);color:#fff;border-color:var(--lav-dd)}
+.pt i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
+.pt small{font-weight:600;opacity:.75;font-size:12px}
+.pt.playing{border:2px solid var(--lav-dd);background:var(--lav-l)}
+.pt.add{border-style:dashed;color:var(--lav-dd);background:transparent}
+.cav{width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(135deg,#b9a6e8,#6e56c4);display:flex;align-items:center;justify-content:center}
+.cav img{width:100%;height:100%;object-fit:cover}
+.ini{font:400 20px/1 "Patrick Hand",cursive;color:#fff}
+.sArt{border:0;padding:0}
+.sArt.comp{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#b9a6e8,#6e56c4);border:3px solid #fff;box-shadow:var(--shadow);position:relative;overflow:visible;cursor:pointer}
+.sArt.comp img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sArt.comp .ini{font-size:28px}
+.sArt.nopic::after{content:"📷";position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(47,37,69,.2)}
 .cam{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.94);font-size:16px;box-shadow:0 2px 8px rgba(47,37,69,.18)}
 .nav{display:flex;align-items:center;justify-content:center;gap:14px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:60vw}
@@ -306,6 +324,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="shelfHead">
     <h2>My songs</h2>
     <div class="sbar" id="sbar">
+      <datalist id="composers"></datalist>
       <input id="q" type="search" placeholder="Find a song, ragam or talam" autocomplete="off" aria-label="Search songs" aria-controls="sdrop">
       <div class="sdrop glass" id="sdrop" role="listbox" hidden></div>
       <button class="btn icon" id="sBtn" aria-label="Search">🔍</button>
@@ -335,7 +354,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <section class="view" id="song" hidden>
   <div class="sHead">
     <button class="btn" id="backS">‹ Songs</button>
-    <div class="sArt" id="sArt"></div>
+    <button class="sArt" id="sArt" type="button" aria-label="Composer picture"></button><input id="compIn" type="file" accept="image/*" hidden>
     <div><h1 id="sName"></h1><small id="sMeta"></small></div>
     <span class="prac" id="prac">🎵 practising…</span>
     <button class="btn" id="toolsBtn">✏️ Tools</button>
@@ -352,6 +371,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="words" id="words"></div>
     <div class="box glass" id="tBox">
       <h3>Teacher's song</h3>
+      <div class="parts" id="parts"></div>
       <div id="tHas">
         <video id="vid" playsinline preload="metadata" hidden></video>
         <div class="tWrap">
@@ -377,7 +397,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       </div>
       <div id="tNone" hidden style="text-align:center">
-        <p class="note">No recording yet.</p>
+        <p class="note">No recording for this part yet.</p>
         <label class="pick">🎵 Add recording<input id="recLate" type="file" accept="audio/*,video/*" hidden></label>
       </div>
     </div>
@@ -389,6 +409,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="drow" id="rowKind"><label>Show</label><span class="seg" id="segKind"><button data-v="swaram">Swaram</button><button data-v="sahityam">Sahityam</button><button data-v="photo">Photo</button></span></div>
     <div class="drow"><label>Metronome</label><button class="btn icon" id="bDown" aria-label="Slower beat">−</button><span class="bpm" id="bpm">72</span><button class="btn icon" id="bUp" aria-label="Faster beat">+</button><button class="btn" id="mBtn">▶ Start</button><span class="beat" id="beat"></span><span class="note" id="talaNote"></span></div>
     <div class="drow"><label>Line marks</label><button class="btn" id="undoMark">Undo last mark</button><button class="btn" id="clearMarks">Clear all marks</button></div>
+    <div class="drow"><label>This part</label><button class="btn" id="editPart">✏️ Rename or replace recording</button></div>
     <div class="drow"><label>This song</label><button class="btn" id="editSong">✏️ Edit song</button><button class="btn danger" id="delSong">🗑 Delete song</button></div>
     <div id="delConfirm" class="confirm" hidden><span>Delete this song and its recording for good?</span><button class="btn danger" id="delYes">Yes, delete</button><button class="btn" id="delNo">Keep it</button></div>
   </div>
@@ -415,10 +436,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="step" data-step="0">
         <h2>Teacher's recording</h2>
         <p class="sub">Pick the audio or video Appa sent. It is copied into the app, so it plays without Wi-Fi.</p>
+        <div class="picked" id="aPartsNote" hidden></div>
+        <div id="aRecNew">
         <div class="drop"><div class="em">🎵</div><div>From Files or Photos</div>
           <label class="pick">📂 Choose recording<input id="aRec" type="file" accept="audio/*,video/*" hidden></label>
           <div id="aRecBox"></div></div>
-        <div class="grid" style="margin-top:14px"><div class="f"><label for="aDate">Taught on</label><input id="aDate" type="date"></div></div>
+        <div class="grid" style="margin-top:14px"><div class="f"><label for="aPart">Which part is this?</label><input id="aPart" autocomplete="off" placeholder="Part 1"></div><div class="f"><label for="aDate">Taught on</label><input id="aDate" type="date"></div></div>
+        <div class="chips" id="aPartSug" style="margin-top:8px"><button type="button">Part 1</button><button type="button">Pallavi</button><button type="button">Whole song</button></div>
+        </div>
       </div>
 
       <div class="step" data-step="1" hidden>
@@ -426,7 +451,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <p class="sub">Pick the ragam and the scale fills in by itself.</p>
         <div class="grid">
           <div class="f"><label for="aName">Song name</label><input id="aName" placeholder="Song name" autocomplete="off"></div>
-          <div class="f"><label for="aComp">Composer</label><input id="aComp" placeholder="Who wrote it" autocomplete="off"></div>
+          <div class="f"><label for="aComp">Composer</label><input id="aComp" placeholder="Who wrote it" autocomplete="off" list="composers"></div>
           <div class="f"><label for="aRagam">Ragam</label><select id="aRagam"></select></div>
           <div class="f"><label for="aTalam">Talam</label><select id="aTalam"></select></div>
           <div class="full scale"><span><b>Arohanam</b><input id="aAro" placeholder="S R G M P D N Ṡ"></span><span><b>Avarohanam</b><input id="aAva" placeholder="Ṡ N D P M G R S"></span></div>
@@ -469,12 +494,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <h2 id="qeT">Edit song</h2>
     <div class="grid">
       <div class="f full"><label for="qeName">Song name</label><input id="qeName" autocomplete="off"></div>
-      <div class="f full"><label for="qeComp">Composer</label><input id="qeComp" autocomplete="off"></div>
+      <div class="f full"><label for="qeComp">Composer</label><input id="qeComp" autocomplete="off" list="composers"></div>
       <div class="f"><label for="qeRagam">Ragam</label><select id="qeRagam"></select></div>
       <div class="f"><label for="qeTalam">Talam</label><select id="qeTalam"></select></div>
     </div>
     <div class="row"><button type="submit" class="btn gold">✓ Save</button><button type="button" class="btn" id="qeMore">Words, recording, doodle ›</button></div>
     <div class="row"><button type="button" class="btn" id="qeCancel">Cancel</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="ap" hidden role="dialog" aria-modal="true" aria-labelledby="apT">
+  <form class="in" id="apForm">
+    <h2 id="apT">Add the next part</h2>
+    <p class="sub" id="apSub">When the teacher teaches the next bit of this song.</p>
+    <div class="f"><label for="apName">What is this part called?</label><input id="apName" autocomplete="off"></div>
+    <div class="chips" id="apSug" style="margin-top:8px"><button type="button">Pallavi</button><button type="button">Anupallavi</button><button type="button">Charanam</button><button type="button">Chittaswaram</button></div>
+    <div class="f" style="margin-top:12px"><label for="apDate">Taught on</label><input id="apDate" type="date"></div>
+    <div class="drop" style="margin-top:12px"><label class="pick">📂 <span id="apPickT">Choose recording</span><input id="apRec" type="file" accept="audio/*,video/*" hidden></label><div id="apRecBox"></div></div>
+    <div class="err" id="apErr" hidden></div>
+    <div class="row"><button type="submit" class="btn gold" id="apGo">✓ Add part</button><button type="button" class="btn" id="apCancel">Cancel</button></div>
+    <div class="row" id="apDelRow"><button type="button" class="btn danger" id="apDel">🗑 Delete this part</button></div>
+    <div class="confirm" id="apDelConfirm" hidden style="margin-top:10px"><span>Delete this part and its recording?</span><button type="button" class="btn danger" id="apDelYes">Yes, delete</button><button type="button" class="btn" id="apDelNo">Keep it</button></div>
   </form>
 </div>
 
@@ -553,6 +593,27 @@ const BGS=['#ffe5d0','#fbdde7','#d6f2e6','#dbeefb','#fff5cc','#efe9fc'];
 const ARTS=['note','flower','leaf','bfly','lamp','moon','sun','peacock'];
 const level=c=>{let l=LEVELS[0];for(const x of LEVELS)if(c>=x.min)l=x;return l};
 const isSad=s=>level(s.count).treasure&&s.last&&(Date.now()-s.last>30*DAY);
+/* a song is made of parts (pallavi, anupallavi...), each with its own recording, line marks and practice count.
+   The song's colour follows its weakest part. */
+function migrate(s){
+  if(!Array.isArray(s.parts)){
+    s.parts=[{id:'p1',name:'Part 1',taught:s.taught||today(),created:s.created||Date.now(),recKey:s.id+':rec',hasRec:!!s.hasRec,recName:s.recName||'',marks:s.marks||[],count:s.count||0,last:s.last||null}];
+    delete s.marks;delete s.hasRec;delete s.recName;s._migrated=true;
+  }
+  rollup(s);return s;
+}
+function rollup(s){
+  const ps=s.parts||[];if(!ps.length)return;
+  s.count=Math.min(...ps.map(p=>p.count||0));
+  const ls=ps.map(p=>p.last||0).filter(Boolean);s.last=ls.length?Math.max(...ls):null;
+  s.newest=Math.max(s.created||0,...ps.map(p=>p.created||0));
+}
+function makePart(songId,name,taught){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);return {id,name,taught:taught||today(),created:Date.now(),recKey:songId+':rec:'+id,hasRec:false,recName:'',marks:[],count:0,last:null}}
+const shortDate=d=>{try{const [y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(_){return ''}};
+/* composer pictures: added once, shown on every song by that composer */
+const cKey=n=>'composer:'+String(n||'').trim().toLowerCase().replace(/[\s.,'-]/g,'');
+async function compHTML(name){const u=name?await blobURL(cKey(name)):null;return u?`<img alt="" src="${u}">`:`<span class="ini">${esc((String(name||'').trim()[0]||'♪').toUpperCase())}</span>`}
+async function fillCavs(root){for(const el of root.querySelectorAll('.cav[data-c]')){el.innerHTML=await compHTML(el.dataset.c)}}
 const PRACTICE_SECONDS=120;
 
 /* ================= Tamil → English letters ================= */
@@ -613,19 +674,20 @@ function sortSongs(){
   const rank=s=>isSad(s)?0:s.count<2?1:level(s.count).treasure?3:2;
   order=[...songs].sort((a,b)=>{
     const ra=rank(a),rb=rank(b);if(ra!==rb)return ra-rb;
-    if(ra===1)return b.created-a.created;
+    if(ra===1)return (b.newest||b.created)-(a.newest||a.created);
     return (a.last||0)-(b.last||0);
   });
 }
 function cardHTML(s){
   const L=level(s.count),sad=isSad(s);
-  const tag=sad?'😢 misses you':s.count===0?'NEW':L.treasure?'★ TREASURE':'';
+  const np=(s.parts||[]).length;
+  const tag=sad?'😢 misses you':s.count===0?(np>1?'NEW PART':'NEW'):L.treasure?'★ TREASURE':'';
   const tagStyle=L.treasure?'border-color:#c9a14a;color:#7a4fb3':`border-color:${L.c}`;
   const meta=[s.ragam,s.talam].filter(Boolean).join(' · ')||'—';
-  const when=sad?Math.round((Date.now()-s.last)/DAY)+' days ago':'sung '+s.count+'×';
+  const when=sad?Math.round((Date.now()-s.last)/DAY)+' days ago':np>1?np+' parts':'sung '+s.count+'×';
   return `<div class="card${L.treasure?' treasure':''}${sad?' sad':''}" data-id="${esc(s.id)}" style="${L.treasure?'':'border-color:'+L.c}" role="button" tabindex="0" aria-label="${esc(s.name)}">
     ${tag?`<span class="tag" style="${tagStyle}">${tag}</span>`:''}
-    <div class="art" style="background:${esc(s.bg||BGS[0])}">${artHTML(s)}<button class="cam" aria-label="Add my doodle to ${esc(s.name)}">📷</button><button class="edt" aria-label="Edit ${esc(s.name)}">✏️</button></div>
+    <div class="art" style="background:${esc(s.bg||BGS[0])}">${artHTML(s)}<button class="cam" aria-label="Add my doodle to ${esc(s.name)}">📷</button><button class="edt" aria-label="Edit ${esc(s.name)}">✏️</button></div>${np>1?`<div class="stripe" aria-label="Part colours">${s.parts.map(p=>`<i style="background:${level(p.count).c}"></i>`).join('')}</div>`:''}
     <div class="nm">${esc(s.name)}</div><div class="meta">${esc(meta)} · ${when}</div></div>`;
 }
 function renderHome(){
@@ -642,7 +704,7 @@ function renderHome(){
   // today's nudge
   const sad=order.find(isSad);
   const stale=[...songs].filter(s=>s.count>=2&&s.last&&Date.now()-s.last>7*DAY).sort((a,b)=>a.last-b.last)[0];
-  const fresh=[...songs].filter(s=>s.count<4).sort((a,b)=>b.created-a.created)[0];
+  const fresh=[...songs].filter(s=>s.count<4).sort((a,b)=>(b.newest||b.created)-(a.newest||a.created))[0];
   const pick=sad||stale||fresh;
   $('today').hidden=!pick;
   if(pick){
@@ -651,6 +713,7 @@ function renderHome(){
     $('todayBig').textContent=sad?`"${pick.name}" misses you`:stale?`Time to visit "${pick.name}"`:`Keep going with "${pick.name}"`;
     $('todaySmall').textContent=sad?`Not sung for ${Math.round((Date.now()-pick.last)/DAY)} days · one practice makes it shine again`:stale?`Last sung ${Math.round((Date.now()-pick.last)/DAY)} days ago`:`It is new · every practice moves its colour`;
   }
+  $('composers').innerHTML=[...new Set(songs.map(x=>(x.composer||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}"></option>`).join('');
   filter();markDot();
 }
 let todayId=null;
@@ -686,8 +749,8 @@ function drop(){
   const q=$('q').value.trim().toLowerCase();
   const list=[...songs].sort((a,b)=>a.name.localeCompare(b.name)).filter(s=>!q||[s.name,s.ragam,s.talam,s.composer].join(' ').toLowerCase().includes(q));
   const L=s=>level(s.count);
-  $('sdrop').innerHTML=list.length?list.map(s=>`<button class="sitem" role="option" data-id="${esc(s.id)}"><i style="background:${L(s).c}"></i><span><b>${esc(s.name)}</b><small>${esc([s.ragam,s.talam].filter(Boolean).join(' · ')||'—')} · ${L(s).name}</small></span></button>`).join(''):'<div class="sempty">No song matches that.</div>';
-  $('sdrop').hidden=false;
+  $('sdrop').innerHTML=list.length?list.map(s=>`<button class="sitem" role="option" data-id="${esc(s.id)}"><span class="cav" data-c="${esc(s.composer||'')}"></span><span><b>${esc(s.name)}</b><small><i style="background:${L(s).c}"></i>${esc([s.composer,s.ragam,s.talam].filter(Boolean).join(' · ')||'—')}</small></span></button>`).join(''):'<div class="sempty">No song matches that.</div>';
+  $('sdrop').hidden=false;fillCavs($('sdrop'));
 }
 $('sdrop').addEventListener('pointerdown',e=>e.preventDefault());
 $('sdrop').addEventListener('click',e=>{const b=e.target.closest('.sitem');if(!b)return;$('sdrop').hidden=true;$('q').value='';filter();$('sbar').classList.remove('open');openSong(b.dataset.id)});
@@ -708,7 +771,7 @@ $('camIn').onchange=async e=>{
 };
 
 /* ================= SONG PAGE ================= */
-let S=null,line=0,script='both',kind='swaram',sh=MY_SHRUTI,activeSec=0,counted=false,pracTimer=null;
+let S=null,P=null,pi=0,whole=false,line=0,script='both',kind='swaram',sh=MY_SHRUTI,activeSec=0,counted=false,pracTimer=null;
 const vid=$('vid');
 function linesFor(k){
   const w=(S.words||{})[k]||{};const ta=(w.ta||'').split('\n').map(x=>x.trim()).filter(Boolean),en=(w.en||'').split('\n').map(x=>x.trim()).filter(Boolean);
@@ -722,22 +785,92 @@ async function openSong(id){
   $('sName').textContent=S.name;
   const L=level(S.count);
   $('sMeta').textContent=[S.ragam,S.talam,S.composer].filter(Boolean).join(' · ')+' · '+L.name;
-  const a=$('sArt');a.style.background=S.bg||BGS[0];a.innerHTML=artHTML(S);if(S.hasDoodle)paintArt(a,S);
+  paintHeadArt();
   sh=S.shruti??MY_SHRUTI;showPitch();
   setPrac();
-  // recording
-  stopTeacher();vid.removeAttribute('src');vid.hidden=true;
-  $('tHas').hidden=!S.hasRec;$('tNone').hidden=!!S.hasRec;
-  if(S.hasRec){const u=await blobURL(S.id+':rec');if(u){vid.src=u;vid.load()}}
-  $('slowBtn').classList.remove('on');$('loopBtn').classList.remove('on');$('loopBtn').textContent='🔁 Loop this line';$('slowBtn').textContent='🐢 Slower';loopA=0;loopB=0;lastMark=null;marksKey='';pinsKey='';(S.marks||[]).sort((a,b)=>a-b);setRate();
-  drawBar();
+  $('slowBtn').classList.remove('on');$('slowBtn').textContent='🐢 Slower';
   $('talaNote').textContent=S.talam?`${S.talam} · ${TALAMS[S.talam]||8} beats`:'';
   syncSegs();renderWords();
+  // start on the part that needs the most attention (the newest if tied)
+  whole=false;let best=0;S.parts.forEach((p,i)=>{if((p.count||0)<=(S.parts[best].count||0))best=i});
+  await loadPart(best);
   $('delConfirm').hidden=true;drawer(false);
   show('song');
   clearInterval(pracTimer);pracTimer=setInterval(tickPractice,1000);
 }
 $('backS').onclick=goHome;
+async function paintHeadArt(){
+  const a=$('sArt');
+  if(S.composer){a.className='sArt comp';a.style.background='';a.innerHTML=await compHTML(S.composer);a.classList.toggle('nopic',!a.querySelector('img'));a.setAttribute('aria-label',`Picture of ${S.composer}: tap to add or change`)}
+  else{a.className='sArt';a.style.background=S.bg||BGS[0];a.innerHTML=artHTML(S);if(S.hasDoodle)paintArt(a,S);a.setAttribute('aria-label','Song picture')}
+}
+$('sArt').onclick=()=>{if(S?.composer)$('compIn').click()};
+$('compIn').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!S?.composer)return;
+  await setBlob(cKey(S.composer),f);await paintHeadArt();
+  const n=songs.filter(x=>cKey(x.composer)===cKey(S.composer)).length;
+  toast(`Picture of ${S.composer} added${n>1?` to all ${n} songs`:''} ✿`);
+};
+function lineOffset(){let o=0;for(let k=0;k<pi;k++){const p=S.parts[k];if(p.hasRec)o+=(p.marks||[]).length+1}return o}
+async function loadPart(i,play){
+  pi=Math.max(0,Math.min(S.parts.length-1,i));P=S.parts[pi];
+  stopTeacher();vid.removeAttribute('src');try{vid.load()}catch(_){}vid.hidden=true;
+  $('tHas').hidden=!P.hasRec;$('tNone').hidden=!!P.hasRec;
+  $('loopBtn').classList.remove('on');loopA=0;loopB=0;lastMark=null;marksKey='';pinsKey='';
+  P.marks=(P.marks||[]).sort((a,b)=>a-b);loopLabel();
+  if(P.hasRec){const u=await blobURL(P.recKey);if(u){vid.src=u;vid.load();setRate();if(play)vid.play().catch(()=>{})}}
+  drawParts();drawBar();
+  const n=kind==='photo'?0:linesFor(kind).length;if(n){line=Math.min(lineOffset(),n-1);markLine()}
+}
+function drawParts(){
+  const ps=S.parts,withRec=ps.filter(p=>p.hasRec).length;
+  const chips=ps.length>1?ps.map((p,i)=>`<button class="pt${!whole&&i===pi?' on':''}${whole&&i===pi?' playing':''}" data-pt="${i}"><i style="background:${level(p.count).c}"></i>${esc(p.name)}<small>${esc(shortDate(p.taught))}</small></button>`).join(''):'';
+  $('parts').innerHTML=chips+(withRec>1?`<button class="pt${whole?' on':''}" data-pt="whole">▶ Whole song</button>`:'')+`<button class="pt add" data-pt="add">✚ Add part</button>`;
+}
+$('parts').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pt]');if(!b)return;const v=b.dataset.pt;
+  if(v==='add'){openPartSheet(null);return}
+  if(v==='whole'){whole=true;const first=S.parts.findIndex(p=>p.hasRec);loadPart(first,true);toast('Playing the whole song, part by part');return}
+  whole=false;loadPart(+v);
+});
+/* add / edit a part */
+let apEdit=null,apFile=null;
+function openPartSheet(part){
+  apEdit=part;apFile=null;
+  $('apT').textContent=part?'Edit this part':'Add the next part';
+  $('apSub').textContent=part?'Rename it, change the date, or replace its recording.':'When the teacher teaches the next bit of this song.';
+  $('apName').value=part?part.name:'Part '+(S.parts.length+1);$('apDate').value=part?part.taught:today();
+  $('apPickT').textContent=part&&part.hasRec?'Replace recording':'Choose recording';
+  $('apRecBox').innerHTML=part&&part.hasRec?`<div class="picked">Now: ${esc(part.recName||'teacher\'s recording')}</div>`:'';
+  $('apGo').textContent=part?'✓ Save':'✓ Add part';$('apDelRow').hidden=!part||S.parts.length<2;$('apDelConfirm').hidden=true;$('apErr').hidden=true;
+  $('ap').hidden=false;setTimeout(()=>$('apName').focus(),50);
+}
+const apClose=()=>{$('ap').hidden=true;apEdit=null;apFile=null};
+$('apCancel').onclick=apClose;
+$('ap').addEventListener('click',e=>{if(e.target===$('ap'))apClose()});
+$('apSug').onclick=e=>{const b=e.target.closest('button');if(b)$('apName').value=b.textContent};
+$('apRec').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;apFile=f;const u=URL.createObjectURL(f),v=f.type.startsWith('video');
+  $('apRecBox').innerHTML=`<div class="picked">${v?`<video src="${u}" controls playsinline></video>`:`<audio src="${u}" controls></audio>`}<div><b>${esc(f.name)}</b></div></div>`};
+$('apForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('apName').value.trim()||('Part '+(S.parts.length+1)),taught=$('apDate').value||today();
+  if(!apEdit&&!apFile){$('apErr').textContent='Choose the teacher\'s recording for this part.';$('apErr').hidden=false;return}
+  try{
+    let part=apEdit;
+    if(!part){part=makePart(S.id,name,taught);S.parts.push(part)}
+    part.name=name;part.taught=taught;
+    if(apFile){if(!part.recKey)part.recKey=S.id+':rec:'+part.id;await setBlob(part.recKey,apFile);part.hasRec=true;part.recName=apFile.name;part.marks=[]}
+    rollup(S);await saveSong(S);const idx=S.parts.indexOf(part),isNew=!apEdit;apClose();
+    whole=false;await loadPart(idx);toast(isNew?`"${name}" added ✿ It starts amber`:'Part updated ✿');if(isNew)confetti();
+  }catch(err){$('apErr').textContent='Could not save. The iPad may be short of space.';$('apErr').hidden=false}
+});
+$('apDel').onclick=()=>$('apDelConfirm').hidden=false;$('apDelNo').onclick=()=>$('apDelConfirm').hidden=true;
+$('apDelYes').onclick=async()=>{
+  const part=apEdit;if(!part||S.parts.length<2)return;
+  if(part.recKey)await dropBlob(part.recKey);
+  S.parts=S.parts.filter(p=>p!==part);rollup(S);await saveSong(S);apClose();whole=false;await loadPart(0);toast('Part deleted');
+};
+$('editPart').onclick=()=>{drawer(false);openPartSheet(P)};
 function goHome(){stopDrone();stopTeacher();stopMetro();clearInterval(pracTimer);drawer(false);show('home');renderHome()}
 
 /* words */
@@ -779,11 +912,11 @@ function markLine(smooth=true){
 $('words').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){goLine(+g.dataset.go);return}
   const l=e.target.closest('[data-ln]');if(!l)return;const i=+l.dataset.ln;
-  const B=bounds();if(B&&S.marks?.length&&i<B.length-1)goSeg(i);else{line=i;markLine()}
+  const B=bounds(),off=lineOffset();if(B&&P.marks?.length&&i>=off&&i-off<B.length-1)goSeg(i-off);else{line=i;markLine()}
 });
 function goLine(d){
   const B=bounds();
-  if(B&&S.marks?.length){goSeg(curSeg()+d);return}
+  if(B&&P.marks?.length){goSeg(curSeg()+d);return}
   const n=kind==='photo'?0:linesFor(kind).length;if(!n)return;
   line=Math.max(0,Math.min(n-1,line+d));markLine();
 }
@@ -800,7 +933,7 @@ function goSeg(k){
 }
 function followWords(k){
   if(kind==='photo')return;const n=linesFor(kind).length;
-  if(n){const l=Math.min(k,n-1);if(l!==line){line=l;markLine()}}
+  if(n){const l=Math.min(lineOffset()+k,n-1);if(l!==line){line=l;markLine()}}
 }
 $('segScript').onclick=e=>{const b=e.target.closest('button');if(!b)return;script=b.dataset.v;syncSegs();renderWords()};
 $('segKind').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;kind=b.dataset.v;line=0;syncSegs();renderWords()};
@@ -817,14 +950,16 @@ function tickPractice(){
 }
 async function countPractice(){
   if(counted)return;counted=true;
-  const before=level(S.count);
-  S.count++;S.last=Date.now();await saveSong(S);
+  const before=level(S.count),pBefore=level(P.count);
+  const hit=whole?S.parts.filter(p=>p.hasRec):[P];
+  hit.forEach(p=>{p.count=(p.count||0)+1;p.last=Date.now()});rollup(S);await saveSong(S);drawParts();
   const d=today();if(!stats.days.includes(d))stats.days.push(d);stats.days=stats.days.slice(-400);
   stats.points+=10;
   let msg='Yay! +10 ⭐ practice counted';
   const after=level(S.count);
   if(after.treasure&&!before.treasure&&!stats.treasures.includes(S.id)){stats.treasures.push(S.id);stats.stars++;msg=`"${S.name}" is a treasure now! ✦ +1 star`}
   else if(after!==before)msg=`"${S.name}" moved to ${after.name}! +10 ⭐`;
+  else if(!whole&&S.parts.length>1&&level(P.count)!==pBefore)msg=`${P.name} moved to ${level(P.count).name}! +10 ⭐`;
   const st=streak();if(st>0&&st%7===0&&!stats.streakStars.includes(d)){stats.streakStars.push(d);stats.stars++;msg=`${st} days in a row! ✦ +1 star`}
   await saveStats();
   setPrac();$('sMeta').textContent=[S.ragam,S.talam,S.composer].filter(Boolean).join(' · ')+' · '+after.name;
@@ -890,10 +1025,10 @@ function shift(d){sh=(sh+d+12)%12;showPitch();if(drone){stopDrone();setTimeout((
 $('shDown').onclick=()=>shift(-1);$('shUp').onclick=()=>shift(1);
 
 /* teacher's recording */
-function bounds(){const d=vid.duration;if(!isFinite(d)||!d)return null;return [0,...(S.marks||[]).filter(t=>t>0&&t<d).sort((a,b)=>a-b),d]}
+function bounds(){const d=vid.duration;if(!isFinite(d)||!d)return null;return [0,...(P.marks||[]).filter(t=>t>0&&t<d).sort((a,b)=>a-b),d]}
 function segAt(t){const B=bounds();if(!B)return 0;let i=0;while(i<B.length-2&&t>=B[i+1])i++;return i}
 function stopTeacher(){if(!vid.paused)vid.pause();$('tPlay').textContent='▶';$('tBox').classList.remove('on')}
-function toggleTeacher(){if(!S?.hasRec)return;if(vid.paused){ac();vid.play().catch(()=>toast('Tap play again to start'));}else vid.pause()}
+function toggleTeacher(){if(!P?.hasRec)return;if(vid.paused){ac();vid.play().catch(()=>toast('Tap play again to start'));}else vid.pause()}
 $('tPlay').onclick=toggleTeacher;
 vid.addEventListener('play',()=>{$('tPlay').textContent='❚❚';$('tBox').classList.add('on')});
 vid.addEventListener('pause',()=>{$('tPlay').textContent='▶';$('tBox').classList.remove('on')});
@@ -903,12 +1038,15 @@ function checkLoop(){
   const B=bounds();if(!B)return;
   if(loopOn()){
     if(!vid.paused&&(vid.currentTime>=loopB-.06||vid.currentTime<loopA-.25))vid.currentTime=loopA+.01;
-  }else if(S.marks?.length)followWords(segAt(vid.currentTime));
+  }else if(P.marks?.length)followWords(segAt(vid.currentTime));
 }
 function frame(){checkLoop();drawBar();if(!vid.paused)raf=requestAnimationFrame(frame)}
 vid.addEventListener('play',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)});
 vid.addEventListener('timeupdate',()=>{checkLoop();drawBar()});
-vid.addEventListener('ended',()=>{if(loopOn()){vid.currentTime=loopA+.01;vid.play().catch(()=>{})}});
+vid.addEventListener('ended',()=>{
+  if(loopOn()){vid.currentTime=loopA+.01;vid.play().catch(()=>{});return}
+  if(whole){const nx=S.parts.findIndex((p,i)=>i>pi&&p.hasRec);if(nx>=0){loadPart(nx,true);toast('Now: '+S.parts[nx].name)}else{whole=false;drawParts();toast('That was the whole song ✿')}}
+});
 const pc=x=>(x/vid.duration*100)+'%';
 function drawBar(){
   const d=vid.duration,t=vid.currentTime||0,ok=isFinite(d)&&d>0;
@@ -922,18 +1060,18 @@ function drawPins(){
   const d=vid.duration,key=(S?.marks||[]).join(',')+'|'+d+'|'+(drag&&drag.type==='pin'?drag.i:'');
   if(key===pinsKey)return;pinsKey=key;
   if(!isFinite(d)||!d){$('pins').innerHTML='';return}
-  $('pins').innerHTML=(S.marks||[]).map((m,i)=>`<div class="pin${drag&&drag.type==='pin'&&drag.i===i?' drag':''}" data-pin="${i}" style="left:${m/d*100}%"><b>${i+2}</b><i></i></div>`).join('');
+  $('pins').innerHTML=(P.marks||[]).map((m,i)=>`<div class="pin${drag&&drag.type==='pin'&&drag.i===i?' drag':''}" data-pin="${i}" style="left:${m/d*100}%"><b>${i+2}</b><i></i></div>`).join('');
 }
 let marksKey='';
 function loopLabel(){
   const b=$('loopBtn');if(!loopOn()){b.textContent='🔁 Loop this line';return}
   const B=bounds()||[];const k=B.findIndex((t,i)=>i<B.length-1&&Math.abs(t-loopA)<.05&&Math.abs(B[i+1]-loopB)<.05);
-  b.textContent=k>=0?(S.marks?.length?`🔁 Looping line ${k+1}`:'🔁 Looping whole song'):`🔁 Looping ${fmt(loopA)}–${fmt(loopB)}`;
+  b.textContent=k>=0?(P.marks?.length?`🔁 Looping line ${k+1}`:'🔁 Looping whole song'):`🔁 Looping ${fmt(loopA)}–${fmt(loopB)}`;
 }
 function drawMarks(){
   const B=bounds(),cur=B?curSeg():-1,key=(S?.marks||[]).join(',')+'|'+cur;
   if(key===marksKey)return;marksKey=key;
-  if(!B||!S.marks?.length){$('marks').innerHTML='';return}
+  if(!B||!P.marks?.length){$('marks').innerHTML='';return}
   $('marks').innerHTML=B.slice(0,-1).map((t,k)=>`<div class="mk${k===cur?' cur':''}"><button class="go" data-seg="${k}">Line ${k+1} · ${fmt(t)}</button>${k>0?`<button class="x" data-del="${k-1}" aria-label="Remove the mark for line ${k+1}">✕</button>`:''}</div>`).join('');
 }
 function fixLoopAfterMarks(old,now){
@@ -945,21 +1083,21 @@ const segStart=t=>{const B=bounds();return B?B[segAt(t+.02)]:0};
 const segEnd=t=>{const B=bounds();return B?B[segAt(t+.02)+1]:0};
 $('marks').addEventListener('click',async e=>{
   const g=e.target.closest('[data-seg]'),x=e.target.closest('[data-del]');
-  if(x){const i=+x.dataset.del,old=S.marks[i];S.marks.splice(i,1);fixLoopAfterMarks(old,null);
+  if(x){const i=+x.dataset.del,old=P.marks[i];P.marks.splice(i,1);fixLoopAfterMarks(old,null);
     await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('Mark removed');return}
   if(g)goSeg(+g.dataset.seg);
 });
 /* timeline: tap to jump; drag pins, the loop, or its edges */
 const tAt=e=>{const r=$('tl').getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*vid.duration};
 function seekTo(t){
-  if(loopOn()&&(t<loopA||t>loopB)){if(S.marks?.length)setLoopToSeg(segAt(t));else{loopA=0;loopB=vid.duration}}
+  if(loopOn()&&(t<loopA||t>loopB)){if(P.marks?.length)setLoopToSeg(segAt(t));else{loopA=0;loopB=vid.duration}}
   vid.currentTime=t;followWords(segAt(t));loopLabel();drawBar();
 }
 $('tl').addEventListener('pointerdown',e=>{
   if(!isFinite(vid.duration))return;
   const t=tAt(e),pin=e.target.closest('.pin'),h=e.target.closest('.h'),band=e.target.closest('.band');
   drag={x:e.clientX,t0:t,moved:false};
-  if(pin){drag.type='pin';drag.i=+pin.dataset.pin;drag.old=S.marks[drag.i]}
+  if(pin){drag.type='pin';drag.i=+pin.dataset.pin;drag.old=P.marks[drag.i]}
   else if(h)drag.type=h.dataset.h;
   else if(band){drag.type='band';drag.a=loopA;drag.b=loopB}
   else{drag.type='seek';seekTo(t)}
@@ -972,7 +1110,7 @@ $('tl').addEventListener('pointermove',e=>{
   if(drag.type==='seek'){if(drag.moved)seekTo(t);return}
   if(!drag.moved)return;
   if(drag.type==='pin'){
-    const ms=S.marks,i=drag.i,lo=(i>0?ms[i-1]:0)+.3,hi=(i<ms.length-1?ms[i+1]:d)-.3,old=ms[i];
+    const ms=P.marks,i=drag.i,lo=(i>0?ms[i-1]:0)+.3,hi=(i<ms.length-1?ms[i+1]:d)-.3,old=ms[i];
     ms[i]=+Math.max(lo,Math.min(hi,t)).toFixed(2);fixLoopAfterMarks(old,ms[i]);
   }else if(drag.type==='a')loopA=Math.max(0,Math.min(loopB-.3,t));
   else if(drag.type==='b')loopB=Math.min(d,Math.max(loopA+.3,t));
@@ -982,7 +1120,7 @@ $('tl').addEventListener('pointermove',e=>{
 async function endDrag(){
   if(!drag)return;const g=drag;drag=null;pinsKey='';
   if(g.type==='pin'){
-    if(g.moved){await saveSong(S);marksKey='';drawBar();toast(`Line ${g.i+2} now starts at ${fmt(S.marks[g.i])}`)}
+    if(g.moved){await saveSong(S);marksKey='';drawBar();toast(`Line ${g.i+2} now starts at ${fmt(P.marks[g.i])}`)}
     else goSeg(g.i+1);
   }else if(g.type==='band'&&!g.moved)seekTo(g.t0);
   else if(g.type!=='seek'&&g.moved){vid.currentTime=loopA+.01;drawBar()}
@@ -993,28 +1131,29 @@ $('lPrev').onclick=()=>goLine(-1);$('lNext').onclick=()=>goLine(1);
 $('loopBtn').onclick=()=>{
   const b=$('loopBtn'),on=!loopOn();
   if(on){if(!isFinite(vid.duration)){toast('Wait a moment for the song to load');return}
-    if(S.marks?.length)setLoopToSeg(segAt(vid.currentTime||0));else{loopA=0;loopB=vid.duration}}
+    if(P.marks?.length)setLoopToSeg(segAt(vid.currentTime||0));else{loopA=0;loopB=vid.duration}}
   b.classList.toggle('on',on);loopLabel();marksKey='';drawBar();
-  if(on&&!S.marks?.length)toast('Drag the purple edges to loop just a part');
+  if(on&&!P.marks?.length)toast('Drag the purple edges to loop just a part');
 };
 $('markBtn').onclick=async()=>{
   const t=vid.currentTime;if(!isFinite(vid.duration)||t<.3){toast('Play the song, then tap where a new line starts');return}
-  S.marks=S.marks||[];if(S.marks.some(m=>Math.abs(m-t)<.6))return;
-  lastMark=+t.toFixed(2);S.marks.push(lastMark);S.marks.sort((a,b)=>a-b);await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast(`Line ${segAt(t)+1} starts at ${fmt(t)}`);
+  P.marks=P.marks||[];if(P.marks.some(m=>Math.abs(m-t)<.6))return;
+  lastMark=+t.toFixed(2);P.marks.push(lastMark);P.marks.sort((a,b)=>a-b);await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast(`Line ${segAt(t)+1} starts at ${fmt(t)}`);
 };
 function setRate(){const slow=$('slowBtn').classList.contains('on');vid.playbackRate=slow?.75:1;if('preservesPitch' in vid)vid.preservesPitch=true;if('webkitPreservesPitch' in vid)vid.webkitPreservesPitch=true}
 $('slowBtn').onclick=()=>{$('slowBtn').classList.toggle('on');setRate();$('slowBtn').textContent=$('slowBtn').classList.contains('on')?'🐢 Slower (on)':'🐢 Slower'};
-$('recLate').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await setBlob(S.id+':rec',f);S.hasRec=true;S.recName=f.name;await saveSong(S);openSong(S.id)};
+$('recLate').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!P.recKey)P.recKey=S.id+':rec:'+P.id;await setBlob(P.recKey,f);P.hasRec=true;P.recName=f.name;P.marks=[];await saveSong(S);loadPart(pi)};
 
 /* tools drawer */
 function drawer(o){$('drawer').classList.toggle('open',o)}
 $('toolsBtn').onclick=()=>drawer(!$('drawer').classList.contains('open'));$('closeD').onclick=()=>drawer(false);
-$('undoMark').onclick=async()=>{if(!S.marks?.length)return;const i=lastMark!=null?S.marks.indexOf(lastMark):-1,k=i>=0?i:S.marks.length-1,old=S.marks[k];S.marks.splice(k,1);lastMark=null;fixLoopAfterMarks(old,null);await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('Last mark removed')};
-$('clearMarks').onclick=async()=>{S.marks=[];if(loopOn()){loopA=0;loopB=vid.duration}await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('All line marks cleared')};
+$('undoMark').onclick=async()=>{if(!P.marks?.length)return;const i=lastMark!=null?P.marks.indexOf(lastMark):-1,k=i>=0?i:P.marks.length-1,old=P.marks[k];P.marks.splice(k,1);lastMark=null;fixLoopAfterMarks(old,null);await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('Last mark removed')};
+$('clearMarks').onclick=async()=>{P.marks=[];if(loopOn()){loopA=0;loopB=vid.duration}await saveSong(S);marksKey='';pinsKey='';loopLabel();drawBar();toast('All line marks cleared')};
 $('editSong').onclick=()=>{stopDrone();stopTeacher();stopMetro();clearInterval(pracTimer);openAdd(S)};
 $('delSong').onclick=()=>$('delConfirm').hidden=false;$('delNo').onclick=()=>$('delConfirm').hidden=true;
 $('delYes').onclick=async()=>{
   const id=S.id;stopTeacher();vid.removeAttribute('src');
+  for(const p of S.parts||[])if(p.recKey)await dropBlob(p.recKey);
   for(const k of ['rec','doodle','page'])await dropBlob(id+':'+k);
   await del('songs',id);songs=songs.filter(s=>s.id!==id);toast('Song deleted');goHome();
 };
@@ -1063,13 +1202,16 @@ $('qeMore').onclick=()=>{const s=songs.find(x=>x.id===qeId);qeClose();if(s)openA
 
 function openAdd(song){
   const editing=!!song;
-  A=editing?JSON.parse(JSON.stringify(song)):{id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',composer:'',ragam:'',aro:'',ava:'',talam:'Adi',shruti:MY_SHRUTI,taught:today(),created:Date.now(),count:0,last:null,bg:BGS[songs.length%BGS.length],art:ARTS[songs.length%ARTS.length],words:{swaram:{ta:'',en:'',enEdited:false},sahityam:{ta:'',en:'',enEdited:false}},marks:[],hasRec:false,hasDoodle:false,hasPage:false,link:''};
+  A=editing?JSON.parse(JSON.stringify(song)):{id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',composer:'',ragam:'',aro:'',ava:'',talam:'Adi',shruti:MY_SHRUTI,taught:today(),created:Date.now(),count:0,last:null,bg:BGS[songs.length%BGS.length],art:ARTS[songs.length%ARTS.length],words:{swaram:{ta:'',en:'',enEdited:false},sahityam:{ta:'',en:'',enEdited:false}},hasDoodle:false,hasPage:false,link:''};
+  if(!editing)A.parts=[makePart(A.id,'Part 1',today())];
   A._editing=editing;aFiles={};aKind='swaram';
   $('aTitle').textContent=editing?'Edit song ✿':'Add a new song ✿';
   $('journey').hidden=editing;$('startWrap').hidden=editing;
   $('aName').value=A.name;$('aComp').value=A.composer;$('aRagam').value=RAGAMS[A.ragam]?A.ragam:(A.ragam?'Other':'');$('aTalam').value=A.talam||'Adi';
   $('aAro').value=A.aro;$('aAva').value=A.ava;$('aDate').value=A.taught||today();$('aLink').value=A.link||'';
-  $('aRecBox').innerHTML=A.hasRec?`<div class="picked">Recording saved: ${esc(A.recName||'teacher\'s recording')} · choose again to replace it</div>`:'';
+  $('aRecBox').innerHTML='';$('aPart').value=editing?'':'Part 1';
+  $('aRecNew').hidden=editing;$('aPartsNote').hidden=!editing;
+  if(editing)$('aPartsNote').innerHTML=`<b>This song has ${A.parts.length} part${A.parts.length>1?'s':''}:</b> ${A.parts.map(p=>esc(p.name)+' ('+esc(shortDate(p.taught))+')').join(', ')}.<br>Add a part, rename one, or replace a recording on the song page: tap a part, or ✚ Add part.`;
   $('aPageBox').innerHTML=A.hasPage?'<div class="picked">Page photo saved</div>':'';
   A._start=0;paintChips();loadWordsBox();aGo(0);aPreview();show('add');$('add').scrollTop=0;
 }
@@ -1089,6 +1231,7 @@ $('aEn').addEventListener('input',()=>{const w=A.words[aKind];w.en=$('aEn').valu
 $('aName').addEventListener('input',aPreview);$('aComp').addEventListener('input',aPreview);$('aTalam').addEventListener('input',aPreview);
 $('aRagam').addEventListener('input',()=>{const r=RAGAMS[$('aRagam').value];if(r&&$('aRagam').value!=='Other'){$('aAro').value=r[0];$('aAva').value=r[1]}else if($('aRagam').value==='Other'){$('aAro').value='';$('aAva').value='';$('aAro').focus()}aPreview()});
 
+$('aPartSug').onclick=e=>{const b=e.target.closest('button');if(b)$('aPart').value=b.textContent};
 $('aRec').onchange=e=>{const f=e.target.files[0];if(!f)return;aFiles.rec=f;const u=URL.createObjectURL(f),v=f.type.startsWith('video');
   $('aRecBox').innerHTML=`<div class="picked">${v?`<video src="${u}" controls playsinline></video>`:`<audio src="${u}" controls></audio>`}<div><b>${esc(f.name)}</b><br><small>${(f.size/1048576).toFixed(1)} MB</small></div></div>`;aPreview()};
 $('aPage').onchange=e=>{const f=e.target.files[0];if(!f)return;aFiles.page=f;$('aPageBox').innerHTML=`<div class="picked"><img alt="" src="${URL.createObjectURL(f)}"><span>It shows big on the song page so you can sing from it.</span></div>`;aPreview()};
@@ -1106,7 +1249,7 @@ async function aPreview(){
   if(aFiles.doodle){art.innerHTML=`<img alt="" src="${URL.createObjectURL(aFiles.doodle)}">`}
   else if(A.hasDoodle){art.innerHTML='';const u=await blobURL(A.id+':doodle');art.innerHTML=u?`<img alt="" src="${u}">`:artHTML(A)}
   else art.innerHTML=artHTML(A);
-  $('ck0').classList.toggle('ok',!!(aFiles.rec||A.hasRec));
+  $('ck0').classList.toggle('ok',!!(aFiles.rec||(A.parts||[]).some(p=>p.hasRec)));
   $('ck1').classList.toggle('ok',!!(name&&$('aRagam').value));
   $('ck2').classList.toggle('ok',!!(A.words.swaram.ta||A.words.swaram.en||A.words.sahityam.ta||A.words.sahityam.en||aFiles.page||A.hasPage||$('aLink').value));
   $('ck3').classList.toggle('ok',!!(aFiles.doodle||A.hasDoodle));
@@ -1127,12 +1270,13 @@ $('aSave').onclick=async()=>{
   A.name=name;A.composer=$('aComp').value.trim();
   A.ragam=$('aRagam').value==='Other'?'':$('aRagam').value;A.aro=$('aAro').value.trim();A.ava=$('aAva').value.trim();
   A.talam=$('aTalam').value;A.taught=$('aDate').value||today();A.link=$('aLink').value.trim();
-  if(!A._editing){A.count=LEVELS[A._start].min;if(A.count>0)A.last=Date.now()}
+  if(!A._editing){const p0=A.parts[0];p0.name=$('aPart').value.trim()||'Part 1';p0.taught=A.taught;p0.count=LEVELS[A._start].min;if(p0.count>0)p0.last=Date.now()}
+  rollup(A);
   try{
-    if(aFiles.rec){await setBlob(A.id+':rec',aFiles.rec);A.hasRec=true;A.recName=aFiles.rec.name;A.marks=[]}
+    if(aFiles.rec&&!A._editing){const p0=A.parts[0];await setBlob(p0.recKey,aFiles.rec);p0.hasRec=true;p0.recName=aFiles.rec.name;p0.marks=[]}
     if(aFiles.doodle){await setBlob(A.id+':doodle',aFiles.doodle);A.hasDoodle=true}
     if(aFiles.page){await setBlob(A.id+':page',aFiles.page);A.hasPage=true}
-    const editing=A._editing;delete A._editing;delete A._start;
+    const editing=A._editing;delete A._editing;delete A._start;rollup(A);
     await saveSong(A);
     const i=songs.findIndex(s=>s.id===A.id);if(i>=0)songs[i]=A;else songs.push(A);
     if(editing){toast('Song updated ✿');openSong(A.id)}else{show('home');renderHome();toast(`"${A.name}" added to your songs ✿`);confetti()}
@@ -1142,7 +1286,7 @@ $('addBtn').onclick=()=>openAdd();$('emptyAdd').onclick=()=>openAdd();
 $('emptySample').onclick=async()=>{
   const s={id:'sample',name:'Sarali Varisai 1',composer:'Purandara Dasa',ragam:'Mayamalavagowla',aro:RAGAMS.Mayamalavagowla[0],ava:RAGAMS.Mayamalavagowla[1],talam:'Adi',shruti:MY_SHRUTI,taught:today(),created:Date.now(),count:0,last:null,bg:BGS[5],art:'lamp',
     words:{swaram:{ta:'ஸ ரி க ம | ப த | நி ஸ\nஸ நி த ப | ம க | ரி ஸ',en:'',enEdited:false},sahityam:{ta:'',en:'',enEdited:false}},marks:[],hasRec:false,hasDoodle:false,hasPage:false,link:''};
-  s.words.swaram.en=translit(s.words.swaram.ta,'swaram');
+  s.words.swaram.en=translit(s.words.swaram.ta,'swaram');migrate(s);delete s._migrated;
   await saveSong(s);songs.push(s);renderHome();toast('Sample song added. Delete it any time from Tools.');
 };
 
@@ -1159,7 +1303,8 @@ function confetti(){
 
 /* ================= start ================= */
 (async()=>{
-  try{db=await openDB();songs=await getAll('songs');stats=Object.assign(stats,await get('meta','stats')||{})}
+  try{db=await openDB();songs=(await getAll('songs')).map(migrate);stats=Object.assign(stats,await get('meta','stats')||{});
+    for(const x of songs)if(x._migrated){delete x._migrated;await saveSong(x)}}
   catch(e){toast('This browser is blocking storage, so songs will not be kept.');db=null}
   try{navigator.storage?.persist?.()}catch(e){}
   renderHome();
